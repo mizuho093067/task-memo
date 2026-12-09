@@ -104,6 +104,8 @@
 
 .task.done .mark {
   background: #b8b8c0;
+  color: #fff;
+  box-shadow: none;
 }
 
 .delete {
@@ -120,9 +122,11 @@
   background: #fdecea;
 }
 
-/* 期限の色。.mark と .deadline-option の両方で使う */
+/* 期限の色。.mark と .deadline-option の両方で使う
+   --deadline-color: マークの背景 / --deadline-text: マークの文字（初期値は白）
+   --deadline-accent: 選択中の枠線（初期値は背景と同じ） */
 .deadline-soon {
-  --deadline-color: #d93025;
+  --deadline-color: #e8458b;
 }
 .deadline-date {
   --deadline-color: #1f1f24;
@@ -131,13 +135,20 @@
   --deadline-color: #e8710a;
 }
 .deadline-month {
-  --deadline-color: #b8860b;
+  --deadline-color: #ffd60a;
+  --deadline-text: #1f1f24;
+  --deadline-accent: #d4a800;
 }
 .deadline-year {
-  --deadline-color: #1a73e8;
+  --deadline-color: #9ccc3c;
+  --deadline-text: #1f1f24;
+  --deadline-accent: #7aa82a;
 }
 .deadline-future {
-  --deadline-color: #6b6b76;
+  --deadline-color: #fff;
+  --deadline-text: #1f1f24;
+  --deadline-accent: #6b6b76;
+  --deadline-border: #b8b8c0;
 }
 
 /* 期限マーク（S / W / M / Y / F） */
@@ -151,8 +162,9 @@
   padding: 0 4px;
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--deadline-text, #fff);
   background: var(--deadline-color);
+  box-shadow: inset 0 0 0 1px var(--deadline-border, transparent);
   border-radius: 4px;
 }
 
@@ -249,8 +261,8 @@
 }
 
 .deadline-option:has(input:checked) {
-  border-color: var(--deadline-color);
-  box-shadow: inset 0 0 0 1px var(--deadline-color);
+  border-color: var(--deadline-accent, var(--deadline-color));
+  box-shadow: inset 0 0 0 1px var(--deadline-accent, var(--deadline-color));
   font-weight: 700;
 }
 
@@ -261,6 +273,8 @@
 
 .deadline-option:not(:has(input:checked)) .mark {
   background: #c8c8d0;
+  color: #fff;
+  box-shadow: none;
 }
 
 .deadline-option input[type='date'] {
