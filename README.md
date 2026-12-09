@@ -20,3 +20,10 @@ npm run dev
 表示された URL（通常は http://localhost:5173 ）をブラウザで開きます。
 
 ※ タスクはブラウザのローカルストレージに保存されるため、ページを再読み込みしても残ります。
+
+## 公開（GitHub Pages）
+
+`main` ブランチにプッシュすると、GitHub Actions（`.github/workflows/deploy.yml`）が自動でビルドして GitHub Pages に公開します。
+
+- 公開URL: https://mizuho093067.github.io/task-memo/
+- 初回のみ、リポジトリの Settings → Pages → Source を「GitHub Actions」に設定しておく必要があります

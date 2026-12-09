@@ -20,6 +20,12 @@
 - `npm run build` — 本番ビルド（`dist/` に出力）
 - `npm run lint` — Lint 実行
 
+## デプロイ
+
+- `main` へのプッシュで GitHub Actions（`.github/workflows/deploy.yml`）が GitHub Pages に自動デプロイする
+- 公開URL: https://mizuho093067.github.io/task-memo/
+- `vite.config.js` の `base: '/task-memo/'` はリポジトリ名に合わせた設定なので変更しない（開発サーバーも http://localhost:5173/task-memo/ になる）
+
 ## コーディング規約
 
 - 既存コードのスタイル・命名規則に合わせる

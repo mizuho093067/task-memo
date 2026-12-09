@@ -4,4 +4,6 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // GitHub Pages（https://mizuho093067.github.io/task-memo/）で配信するためのパス
+  base: '/task-memo/',
 })
