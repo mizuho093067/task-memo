@@ -13,26 +13,17 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import './App.css'
 import DeadlinePicker from './components/DeadlinePicker.jsx'
+import SyncBar from './components/SyncBar.jsx'
 import TaskItem from './components/TaskItem.jsx'
 import { DEADLINES, sortByDeadline } from './deadlines.js'
-
-const STORAGE_KEY = 'task-memo.tasks'
-
-// 保存済みのタスクを読み込む。データが壊れている場合は空の一覧から始める
-const loadTasks = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
-}
+import { useSyncedTasks } from './useSyncedTasks.js'
 
 function App() {
-  const [tasks, setTasks] = useState(loadTasks)
+  // 保存先（端末内 / Google ログイン中はクラウド）の切り替えは useSyncedTasks が行う
+  const { tasks, setTasks, user, loading, syncError } = useSyncedTasks()
   const [text, setText] = useState('')
   const [deadline, setDeadline] = useState(DEADLINES[0].id)
   const [dueDate, setDueDate] = useState('')
@@ -43,12 +34,8 @@ function App() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  // 日付指定を選んだのに日付が空のときは追加できない
-  const canAdd = text.trim() !== '' && (deadline !== 'date' || dueDate !== '')
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks))
-  }, [tasks])
+  // 日付指定を選んだのに日付が空のときや、読み込み中は追加できない
+  const canAdd = !loading && text.trim() !== '' && (deadline !== 'date' || dueDate !== '')
 
   const addTask = (e) => {
     e.preventDefault()
@@ -105,6 +92,7 @@ function App() {
   return (
     <main className="board">
       <h1>タスクボード</h1>
+      <SyncBar user={user} syncError={syncError} />
 
       <form className="add-form" onSubmit={addTask}>
         <input
@@ -125,7 +113,9 @@ function App() {
         </button>
       </form>
 
-      {tasks.length === 0 ? (
+      {loading ? (
+        <p className="empty">読み込み中…</p>
+      ) : tasks.length === 0 ? (
         <p className="empty">タスクはまだありません</p>
       ) : (
         <>
