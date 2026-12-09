@@ -1,5 +1,5 @@
 .board {
-  max-width: 560px;
+  max-width: 840px;
   margin: 48px auto;
   padding: 0 16px;
 }
@@ -11,19 +11,22 @@
 
 .add-form {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
 
-.add-form input {
-  flex: 1;
+.add-form input[type='text'] {
+  flex: 1 1 200px;
+  min-width: 0;
   padding: 10px 12px;
   font-size: 16px;
   border: 1px solid #c8c8d0;
   border-radius: 8px;
 }
 
-.add-form input:focus {
+.add-form input[type='text']:focus {
   outline: 2px solid #4f6bed;
   outline-offset: -1px;
   border-color: transparent;
@@ -82,7 +85,7 @@
   cursor: pointer;
 }
 
-.task label span {
+.task .title {
   overflow-wrap: anywhere;
 }
 
@@ -98,9 +101,13 @@
   background: #f1f1f4;
 }
 
-.task.done span {
+.task.done .title {
   color: #9a9aa3;
   text-decoration: line-through;
+}
+
+.task.done .mark {
+  background: #b8b8c0;
 }
 
 .delete {
@@ -115,4 +122,89 @@
 
 .delete:hover {
   background: #fdecea;
+}
+
+/* 期限の色。.mark と .deadline-option の両方で使う */
+.deadline-soon {
+  --deadline-color: #d93025;
+}
+.deadline-week {
+  --deadline-color: #e8710a;
+}
+.deadline-month {
+  --deadline-color: #b8860b;
+}
+.deadline-year {
+  --deadline-color: #1a73e8;
+}
+.deadline-future {
+  --deadline-color: #6b6b76;
+}
+
+/* 期限マーク（S / W / M / Y / F） */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--deadline-color);
+  border-radius: 4px;
+}
+
+/* 期限の選択欄 */
+.deadline-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.deadline-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.deadline-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px 6px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  background: #fff;
+  border: 1px solid #c8c8d0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.deadline-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deadline-option:has(input:checked) {
+  border-color: var(--deadline-color);
+  box-shadow: inset 0 0 0 1px var(--deadline-color);
+  font-weight: 700;
+}
+
+.deadline-option:has(input:focus-visible) {
+  outline: 2px solid #4f6bed;
+  outline-offset: 1px;
+}
+
+.deadline-option:not(:has(input:checked)) .mark {
+  background: #c8c8d0;
 }
