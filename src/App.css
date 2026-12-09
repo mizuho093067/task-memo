@@ -579,7 +579,7 @@
   /* タスク1行の高さは約 48px（スマホで約 7mm）。指で押しやすい大きさ */
   .task {
     padding: 7px 8px 7px 10px;
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .task-row {
