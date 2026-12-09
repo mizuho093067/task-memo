@@ -65,10 +65,6 @@
 }
 
 .task {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
   padding: 12px;
   margin-bottom: 8px;
   background: #fff;
@@ -76,17 +72,17 @@
   border-radius: 8px;
 }
 
-.task label {
+.task-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex: 1;
-  min-width: 0;
-  cursor: pointer;
 }
 
 .task .title {
+  flex: 1;
+  min-width: 0;
   overflow-wrap: anywhere;
+  cursor: pointer;
 }
 
 .task input[type='checkbox'] {
@@ -129,7 +125,7 @@
   --deadline-color: #d93025;
 }
 .deadline-date {
-  --deadline-color: #8e44ad;
+  --deadline-color: #1f1f24;
 }
 .deadline-week {
   --deadline-color: #e8710a;
@@ -158,6 +154,60 @@
   color: #fff;
   background: var(--deadline-color);
   border-radius: 4px;
+}
+
+/* 日付の色：平日は黒、土曜は青、日曜・祝日は赤 */
+.mark.day-weekday {
+  --deadline-color: #1f1f24;
+}
+.mark.day-saturday {
+  --deadline-color: #1a73e8;
+}
+.mark.day-holiday {
+  --deadline-color: #d93025;
+}
+
+/* タスクのマーク（タップで期限を変更） */
+.mark-button {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.mark-button:hover {
+  filter: brightness(1.15);
+}
+
+.mark-button:focus-visible {
+  outline: 2px solid #4f6bed;
+  outline-offset: 2px;
+}
+
+.mark-button.mark-empty {
+  color: #6b6b76;
+  background: transparent;
+  border: 1px dashed #b8b8c0;
+}
+
+/* 追加後に期限を選び直す欄 */
+.deadline-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e2e2e8;
+}
+
+.editor-close {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #6b6b76;
+  background: transparent;
+  border: 1px solid #c8c8d0;
+  border-radius: 6px;
+  cursor: pointer;
 }
 
 /* 期限の選択欄 */
