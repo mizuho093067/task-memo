@@ -9,9 +9,22 @@
 
 ## 技術スタック
 
-- React 19 + Vite（JavaScript / JSX）
-- Lint: oxlint
-- 主なファイル: `src/App.jsx`（画面とロジック）、`src/App.css`（スタイル）
+| 分類 | 内容 |
+| --- | --- |
+| 言語 | JavaScript（ES Modules）/ JSX。TypeScript は使っていない |
+| UI ライブラリ | React 19（関数コンポーネント + Hooks。クラスコンポーネントは使わない） |
+| ビルドツール | Vite 8（`@vitejs/plugin-react`） |
+| スタイル | 素の CSS（`src/index.css` に全体、`src/App.css` にアプリ固有）。CSS フレームワークは使っていない |
+| データ保存 | ブラウザの localStorage（キー: `task-memo.tasks`） |
+| Lint | oxlint（設定: `.oxlintrc.json`。Hooks のルール違反はエラー） |
+| ホスティング | GitHub Pages（GitHub Actions で自動デプロイ） |
+
+### ファイル構成
+
+- `src/main.jsx` — エントリーポイント（`App` を描画）
+- `src/App.jsx` — 画面とロジック（タスクの追加・完了切り替え・削除、localStorage への保存）
+- `src/App.css` — アプリのスタイル
+- `src/index.css` — ページ全体の基本スタイル
 
 ## 開発コマンド
 
@@ -20,10 +33,11 @@
 - `npm run build` — 本番ビルド（`dist/` に出力）
 - `npm run lint` — Lint 実行
 
-## デプロイ
+## デプロイ先
+
+https://mizuho093067.github.io/task-memo/
 
 - `main` へのプッシュで GitHub Actions（`.github/workflows/deploy.yml`）が GitHub Pages に自動デプロイする
-- 公開URL: https://mizuho093067.github.io/task-memo/
 - `vite.config.js` の `base: '/task-memo/'` はリポジトリ名に合わせた設定なので変更しない（開発サーバーも http://localhost:5173/task-memo/ になる）
 
 ## コーディング規約
@@ -31,6 +45,23 @@
 - 既存コードのスタイル・命名規則に合わせる
 - 変更は目的に沿った最小限の範囲にとどめる
 - 不要になったコードやファイルは残さない
+
+### コンポーネントの命名規約
+
+| 対象 | 規則 | 例 |
+| --- | --- | --- |
+| コンポーネント名 | PascalCase | `App`、`TaskItem` |
+| コンポーネントのファイル | コンポーネント名と同じ PascalCase + `.jsx` | `App.jsx`、`TaskItem.jsx` |
+| コンポーネント専用の CSS | コンポーネントと同じ名前 + `.css` で、同じ階層に置く | `App.css`、`TaskItem.css` |
+| CSS のクラス名 | kebab-case。状態は別クラスを付け足す | `task-list`、`add-form`、`task done` |
+| state | 名詞 + `set` で始まる更新関数 | `[tasks, setTasks]`、`[text, setText]` |
+| イベント処理などの関数 | 動詞 + 名詞の camelCase | `addTask`、`toggleTask`、`deleteTask` |
+| 定数 | UPPER_SNAKE_CASE | `STORAGE_KEY` |
+| localStorage のキー | `task-memo.` + 内容 | `task-memo.tasks` |
+
+- 1ファイル1コンポーネントとし、`export default` で書き出す
+- 新しくコンポーネントを分けるときは `src/components/` に置く（`App.jsx` は `src/` 直下のまま）
+- 画面に表示する文言は日本語で書く
 
 ## Git運用ルール
 
