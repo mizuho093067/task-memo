@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 
-// タスク1件。マークをタップすると期限を選び直せる。左端のつまみをドラッグすると並べ替えられる
+// タスク1件。マークをタップすると期限を選び直せる。右端（削除の右）のつまみをドラッグすると並べ替えられる
 function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id })
@@ -35,24 +35,6 @@ function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
       onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
     >
       <div className="task-row">
-        <button
-          type="button"
-          ref={setActivatorNodeRef}
-          className="drag-handle"
-          aria-label={`「${task.title}」を並べ替え`}
-          title="ドラッグして並べ替え"
-          {...attributes}
-          {...listeners}
-        >
-          <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
-            <circle cx="2" cy="2" r="1.5" />
-            <circle cx="8" cy="2" r="1.5" />
-            <circle cx="2" cy="8" r="1.5" />
-            <circle cx="8" cy="8" r="1.5" />
-            <circle cx="2" cy="14" r="1.5" />
-            <circle cx="8" cy="14" r="1.5" />
-          </svg>
-        </button>
         <input
           id={checkboxId}
           type="checkbox"
@@ -74,6 +56,24 @@ function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
         </label>
         <button className="delete" onClick={() => onDelete(task.id)} aria-label={`「${task.title}」を削除`}>
           削除
+        </button>
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          className="drag-handle"
+          aria-label={`「${task.title}」を並べ替え`}
+          title="ドラッグして並べ替え"
+          {...attributes}
+          {...listeners}
+        >
+          <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
+            <circle cx="2" cy="2" r="1.5" />
+            <circle cx="8" cy="2" r="1.5" />
+            <circle cx="2" cy="8" r="1.5" />
+            <circle cx="8" cy="8" r="1.5" />
+            <circle cx="2" cy="14" r="1.5" />
+            <circle cx="8" cy="14" r="1.5" />
+          </svg>
         </button>
       </div>
       {editing && (

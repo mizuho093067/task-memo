@@ -100,7 +100,7 @@
 
 .task {
   position: relative;
-  padding: 6px 8px 6px 2px;
+  padding: 6px 2px 6px 10px;
   margin-bottom: 4px;
   background: #fff;
   border: 1px solid #e2e2e8;
@@ -135,7 +135,7 @@
   flex-shrink: 0;
   width: 28px;
   height: 36px;
-  margin: -6px -4px -6px 0;
+  margin: -6px 0 -6px -4px;
   padding: 0;
   fill: #b8b8c0;
   background: transparent;
@@ -507,21 +507,33 @@
     display: none;
   }
 
+  /* タスク1行の高さは約 48px（スマホで約 7mm）。指で押しやすい大きさ */
   .task {
-    padding: 4px 6px 4px 0;
+    padding: 7px 0 7px 10px;
     font-size: 15px;
   }
 
   .task-row {
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .task input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+  }
+
+  .task .mark {
+    min-width: 24px;
+    height: 24px;
   }
 
   .drag-handle {
-    height: 32px;
+    width: 36px;
+    height: 34px;
   }
 
   .delete {
-    padding: 2px 8px;
-    font-size: 12px;
+    padding: 5px 10px;
+    font-size: 13px;
   }
 }

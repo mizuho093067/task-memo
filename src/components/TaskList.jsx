@@ -3,7 +3,7 @@ import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifi
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import TaskItem from './TaskItem.jsx'
 
-// タスクの一覧（1列分）。左端のつまみをドラッグして列の中で並べ替えられる
+// タスクの一覧（1列分）。右端のつまみをドラッグして列の中で並べ替えられる
 function TaskList({ tasks, emptyMessage, onMove, onToggle, onDelete, onChangeDeadline }) {
   // マウス・指はつまみを少し動かしたらドラッグ開始。キーボードでも並べ替えられる
   const sensors = useSensors(
