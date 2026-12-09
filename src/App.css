@@ -1,5 +1,5 @@
 .board {
-  max-width: 840px;
+  max-width: 980px;
   margin: 48px auto;
   padding: 0 16px;
 }
@@ -128,6 +128,9 @@
 .deadline-soon {
   --deadline-color: #d93025;
 }
+.deadline-date {
+  --deadline-color: #8e44ad;
+}
 .deadline-week {
   --deadline-color: #e8710a;
 }
@@ -147,8 +150,9 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 22px;
+  min-width: 22px;
   height: 22px;
+  padding: 0 4px;
   font-size: 12px;
   font-weight: 700;
   color: #fff;
@@ -188,7 +192,7 @@
   cursor: pointer;
 }
 
-.deadline-option input {
+.deadline-option input[type='radio'] {
   position: absolute;
   opacity: 0;
   pointer-events: none;
@@ -207,4 +211,13 @@
 
 .deadline-option:not(:has(input:checked)) .mark {
   background: #c8c8d0;
+}
+
+.deadline-option input[type='date'] {
+  padding: 0 2px;
+  font: inherit;
+  font-weight: normal;
+  color: inherit;
+  background: transparent;
+  border: none;
 }
