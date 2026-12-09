@@ -1,8 +1,23 @@
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { useEffect, useState } from 'react'
 import './App.css'
 import DeadlinePicker from './components/DeadlinePicker.jsx'
 import TaskItem from './components/TaskItem.jsx'
-import { DEADLINES } from './deadlines.js'
+import { DEADLINES, sortByDeadline } from './deadlines.js'
 
 const STORAGE_KEY = 'task-memo.tasks'
 
@@ -22,6 +37,12 @@ function App() {
   const [deadline, setDeadline] = useState(DEADLINES[0].id)
   const [dueDate, setDueDate] = useState('')
 
+  // マウス・指はつまみを少し動かしたらドラッグ開始。キーボードでも並べ替えられる
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
   // 日付指定を選んだのに日付が空のときは追加できない
   const canAdd = text.trim() !== '' && (deadline !== 'date' || dueDate !== '')
 
@@ -32,9 +53,16 @@ function App() {
   const addTask = (e) => {
     e.preventDefault()
     if (!canAdd) return
-    const task = { id: crypto.randomUUID(), title: text.trim(), deadline, done: false }
+    const task = {
+      id: crypto.randomUUID(),
+      title: text.trim(),
+      deadline,
+      createdAt: Date.now(),
+      done: false,
+    }
     if (deadline === 'date') task.dueDate = dueDate
-    setTasks([...tasks, task])
+    // 追加するたびに期限の早い順へ並べ直す
+    setTasks(sortByDeadline([...tasks, task]))
     setText('')
   }
 
@@ -57,6 +85,14 @@ function App() {
         return updated
       }),
     )
+  }
+
+  // ドラッグで並べ替えたとき
+  const moveTask = ({ active, over }) => {
+    if (!over || active.id === over.id) return
+    const from = tasks.findIndex((t) => t.id === active.id)
+    const to = tasks.findIndex((t) => t.id === over.id)
+    setTasks(arrayMove(tasks, from, to))
   }
 
   const changeNewDeadline = (next) => {
@@ -94,19 +130,28 @@ function App() {
       ) : (
         <>
           <p className="summary">
-            {doneCount} / {tasks.length} 件完了（マークをタップすると期限を変更できます）
+            {doneCount} / {tasks.length} 件完了（マークをタップで期限を変更、左端のつまみをドラッグで並べ替え）
           </p>
-          <ul className="task-list">
-            {tasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                onToggle={toggleTask}
-                onDelete={deleteTask}
-                onChangeDeadline={changeTaskDeadline}
-              />
-            ))}
-          </ul>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+            onDragEnd={moveTask}
+          >
+            <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+              <ul className="task-list">
+                {tasks.map((task) => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    onToggle={toggleTask}
+                    onDelete={deleteTask}
+                    onChangeDeadline={changeTaskDeadline}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
         </>
       )}
     </main>

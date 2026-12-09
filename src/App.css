@@ -65,7 +65,8 @@
 }
 
 .task {
-  padding: 12px;
+  position: relative;
+  padding: 12px 12px 12px 6px;
   margin-bottom: 8px;
   background: #fff;
   border: 1px solid #e2e2e8;
@@ -90,6 +91,43 @@
   height: 18px;
   flex-shrink: 0;
   cursor: pointer;
+}
+
+/* 並べ替え用のつまみ。指で触ってもページがスクロールしないよう touch-action: none */
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 36px;
+  margin: -6px -4px -6px 0;
+  padding: 0;
+  fill: #b8b8c0;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.drag-handle:hover {
+  fill: #6b6b76;
+  background: #f1f1f4;
+}
+
+.drag-handle:focus-visible {
+  outline: 2px solid #4f6bed;
+}
+
+/* ドラッグ中のタスクは浮かせて前面に出す */
+.task.dragging {
+  z-index: 1;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.task.dragging .drag-handle {
+  cursor: grabbing;
 }
 
 /* 完了済みタスクはグレー表示 */

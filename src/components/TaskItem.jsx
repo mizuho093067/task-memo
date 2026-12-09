@@ -1,9 +1,13 @@
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 
-// タスク1件。マークをタップすると期限を選び直せる
+// タスク1件。マークをタップすると期限を選び直せる。左端のつまみをドラッグすると並べ替えられる
 function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
+    useSortable({ id: task.id })
   // 期限を選び直している間の値。null のときは閉じている
   const [editing, setEditing] = useState(null)
   const mark = getTaskMark(task)
@@ -25,10 +29,30 @@ function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
 
   return (
     <li
-      className={task.done ? 'task done' : 'task'}
+      ref={setNodeRef}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
+      className={['task', task.done && 'done', isDragging && 'dragging'].filter(Boolean).join(' ')}
       onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
     >
       <div className="task-row">
+        <button
+          type="button"
+          ref={setActivatorNodeRef}
+          className="drag-handle"
+          aria-label={`「${task.title}」を並べ替え`}
+          title="ドラッグして並べ替え"
+          {...attributes}
+          {...listeners}
+        >
+          <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
+            <circle cx="2" cy="2" r="1.5" />
+            <circle cx="8" cy="2" r="1.5" />
+            <circle cx="2" cy="8" r="1.5" />
+            <circle cx="8" cy="8" r="1.5" />
+            <circle cx="2" cy="14" r="1.5" />
+            <circle cx="8" cy="14" r="1.5" />
+          </svg>
+        </button>
         <input
           id={checkboxId}
           type="checkbox"

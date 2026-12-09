@@ -15,6 +15,7 @@
 | UI ライブラリ | React 19（関数コンポーネント + Hooks。クラスコンポーネントは使わない） |
 | ビルドツール | Vite 8（`@vitejs/plugin-react`） |
 | スタイル | 素の CSS（`src/index.css` に全体、`src/App.css` にアプリ固有）。CSS フレームワークは使っていない |
+| 並べ替え（ドラッグ） | dnd-kit（`@dnd-kit/core` / `sortable` / `modifiers` / `utilities`）。マウス・タッチ・キーボード対応 |
 | 祝日判定 | `@holiday-jp/holiday_jp`（日本の祝日・振替休日のデータ入り） |
 | データ保存 | ブラウザの localStorage（キー: `task-memo.tasks`） |
 | Lint | oxlint（設定: `.oxlintrc.json`。Hooks のルール違反はエラー） |
@@ -24,9 +25,9 @@
 
 - `src/main.jsx` — エントリーポイント（`App` を描画）
 - `src/App.jsx` — 画面全体とタスクの状態管理（追加・完了切り替え・削除・期限変更、localStorage への保存）
-- `src/deadlines.js` — 期限の選択肢（S / 日付 / W / M / Y / F）と、マークの文字・色（曜日・祝日判定）を決める処理
+- `src/deadlines.js` — 期限の選択肢（S / 日付 / W / M / Y / F）と、マークの文字・色（曜日・祝日判定）、期限の早い順の並べ替え（`sortByDeadline`）
 - `src/components/DeadlinePicker.jsx` — 期限を1つ選ぶ欄（追加フォームと期限変更の両方で使う）
-- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる
+- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる。左端のつまみでドラッグ並べ替え
 - `src/App.css` — アプリのスタイル
 - `src/index.css` — ページ全体の基本スタイル
 

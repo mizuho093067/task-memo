@@ -41,3 +41,40 @@ export const getTaskMark = (task) => {
   }
   return { text: deadline.mark, label: deadline.label, className: `deadline-${deadline.id}` }
 }
+
+// ---- 並べ替え ----
+
+// 期限が実際にいつになるか（その日の 0 時）。F と期限なしは無限大（いちばん後ろ）
+// W / M / Y は追加した日が基準。追加日を記録する前のタスクは now を追加日とみなす
+const getDueDay = (task, now) => {
+  const created = new Date(task.createdAt ?? now)
+  const y = created.getFullYear()
+  const m = created.getMonth()
+  const d = created.getDate()
+  switch (task.deadline) {
+    case 'soon':
+      return new Date(y, m, d).getTime()
+    case 'date':
+      return toDate(task.dueDate).getTime()
+    case 'week':
+      return new Date(y, m, d + 7).getTime()
+    case 'month':
+      return new Date(y, m + 1, d).getTime()
+    case 'year':
+      return new Date(y, 11, 31).getTime()
+    default:
+      return Infinity
+  }
+}
+
+// 選択肢の並び順（S, 日付, W, M, Y, F）。同じ日のときに使う。期限なしは最後
+const getDeadlineRank = (task) => {
+  const index = DEADLINES.findIndex((d) => d.id === task.deadline)
+  return index === -1 ? DEADLINES.length : index
+}
+
+// 期限の早い順に並べた新しい配列を返す。同じ順位どうしは元の並びを保つ
+export const sortByDeadline = (tasks, now = Date.now()) =>
+  [...tasks].sort(
+    (a, b) => getDueDay(a, now) - getDueDay(b, now) || getDeadlineRank(a) - getDeadlineRank(b),
+  )
