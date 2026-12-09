@@ -1,10 +1,12 @@
 import { arrayMove } from '@dnd-kit/sortable'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import DeadlinePicker from './components/DeadlinePicker.jsx'
 import SyncBar from './components/SyncBar.jsx'
 import TaskList from './components/TaskList.jsx'
+import TrashList from './components/TrashList.jsx'
 import { CHECK_DEADLINE, DEADLINES, sortByDeadline } from './deadlines.js'
+import { isDeleted, isExpired } from './trash.js'
 import { useSyncedTasks } from './useSyncedTasks.js'
 
 function App() {
@@ -13,7 +15,7 @@ function App() {
   const [text, setText] = useState('')
   const [deadline, setDeadline] = useState(DEADLINES[0].id)
   const [dueDate, setDueDate] = useState('')
-  // スマホで表示中のページ（0: タスク / 1: ★確認）
+  // スマホで表示中のページ（0: タスク / 1: ★確認 / 2: 削除済み）
   const [page, setPage] = useState(0)
   // 並べ替え中は横スワイプ（ページ送り）を止める
   const [dragging, setDragging] = useState(false)
@@ -42,9 +44,37 @@ function App() {
     setTasks(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)))
   }
 
+  // 削除はすぐには消さず、削除した日時を付けて「削除済み」に移す
   const deleteTask = (id) => {
+    setTasks(tasks.map((t) => (t.id === id ? { ...t, deletedAt: Date.now() } : t)))
+  }
+
+  // 削除済みから元に戻す（元の場所に戻る）
+  const restoreTask = (id) => {
+    setTasks(
+      tasks.map((t) => {
+        if (t.id !== id) return t
+        const restored = { ...t }
+        delete restored.deletedAt
+        return restored
+      }),
+    )
+  }
+
+  // 削除済みから完全に消す（元に戻せない）
+  const purgeTask = (id) => {
+    const task = tasks.find((t) => t.id === id)
+    if (!window.confirm(`「${task.title}」を完全に削除します。元に戻せません。よろしいですか？`)) return
     setTasks(tasks.filter((t) => t.id !== id))
   }
+
+  // 削除から7日たったタスクを自動で消す（開いたときと、一覧が変わったときに確認）
+  useEffect(() => {
+    if (loading) return
+    const now = Date.now()
+    if (tasks.some((t) => isExpired(t, now))) setTasks(tasks.filter((t) => !isExpired(t, now)))
+    // setTasks は毎回作り直される関数なので、tasks と loading の変化だけで確認する
+  }, [tasks, loading]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 期限を変更する。日付指定以外に変えたときは日付を消す
   const changeTaskDeadline = (id, next) => {
@@ -83,8 +113,10 @@ function App() {
     columns.scrollTo({ left: index * columns.clientWidth, behavior: 'smooth' })
   }
 
-  const mainTasks = tasks.filter((t) => t.deadline !== CHECK_DEADLINE)
-  const checkTasks = tasks.filter((t) => t.deadline === CHECK_DEADLINE)
+  const activeTasks = tasks.filter((t) => !isDeleted(t))
+  const mainTasks = activeTasks.filter((t) => t.deadline !== CHECK_DEADLINE)
+  const checkTasks = activeTasks.filter((t) => t.deadline === CHECK_DEADLINE)
+  const trashedTasks = tasks.filter(isDeleted)
   const countLabel = (list) => `${list.filter((t) => t.done).length}/${list.length}`
 
   const listHandlers = {
@@ -96,8 +128,23 @@ function App() {
   }
 
   const pages = [
-    { title: 'タスク', tasks: mainTasks, emptyMessage: 'タスクはまだありません' },
-    { title: '★ 確認', tasks: checkTasks, emptyMessage: '確認するタスクはありません', className: 'column-check' },
+    {
+      title: 'タスク',
+      count: countLabel(mainTasks),
+      content: <TaskList tasks={mainTasks} emptyMessage="タスクはまだありません" {...listHandlers} />,
+    },
+    {
+      title: '★ 確認',
+      count: countLabel(checkTasks),
+      className: 'column-check',
+      content: <TaskList tasks={checkTasks} emptyMessage="確認するタスクはありません" {...listHandlers} />,
+    },
+    {
+      title: '削除済み',
+      count: String(trashedTasks.length),
+      className: 'column-trash',
+      content: <TrashList tasks={trashedTasks} onRestore={restoreTask} onPurge={purgeTask} />,
+    },
   ]
 
   return (
@@ -141,12 +188,12 @@ function App() {
                 className={`page-tab ${p.className ?? ''}`}
                 onClick={() => showPage(index)}
               >
-                {p.title} <span className="count">{countLabel(p.tasks)}</span>
+                {p.title} <span className="count">{p.count}</span>
               </button>
             ))}
           </div>
 
-          {/* PC では2列で並べ、スマホでは横スワイプで1列ずつ見る */}
+          {/* PC では3列で並べ、スマホでは横スワイプで1列ずつ見る */}
           <div
             className={dragging ? 'columns dragging' : 'columns'}
             ref={columnsRef}
@@ -155,9 +202,9 @@ function App() {
             {pages.map((p) => (
               <section key={p.title} className={`column ${p.className ?? ''}`} aria-label={p.title}>
                 <h2 className="column-title">
-                  {p.title} <span className="count">{countLabel(p.tasks)} 件完了</span>
+                  {p.title} <span className="count">{p.count}</span>
                 </h2>
-                <TaskList tasks={p.tasks} emptyMessage={p.emptyMessage} {...listHandlers} />
+                {p.content}
               </section>
             ))}
           </div>

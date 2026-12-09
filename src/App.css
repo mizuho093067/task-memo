@@ -1,5 +1,5 @@
 .board {
-  max-width: 980px;
+  max-width: 1200px;
   margin: 24px auto;
   padding: 0 16px;
 }
@@ -67,7 +67,7 @@
 /* ---- タスク列（PC: 2列 / スマホ: 横スワイプで1列ずつ） ---- */
 .columns {
   display: grid;
-  grid-template-columns: 3fr 2fr;
+  grid-template-columns: 4fr 3fr 3fr;
   gap: 16px;
   align-items: start;
 }
@@ -80,6 +80,65 @@
 
 .column-check .column-title {
   color: #8e44ad;
+}
+
+.column-trash .column-title {
+  color: #6b6b76;
+}
+
+/* ---- 削除済みのタスク ---- */
+.task.trashed {
+  background: #f1f1f4;
+  border-style: dashed;
+}
+
+.task.trashed .title {
+  color: #6b6b76;
+  cursor: default;
+}
+
+.task.trashed .mark {
+  opacity: 0.6;
+}
+
+.days-left {
+  display: block;
+  font-size: 11px;
+  color: #9a9aa3;
+}
+
+.restore {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #4f6bed;
+  background: #fff;
+  border: 1px solid #4f6bed;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.restore:hover {
+  background: #eef1fd;
+}
+
+.purge {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+  color: #9a9aa3;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.purge:hover {
+  color: #c0392b;
+  background: #fdecea;
 }
 
 .count {
@@ -463,7 +522,7 @@
   .page-tab {
     flex: 1;
     padding: 6px 0;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     color: #9a9aa3;
     background: transparent;
@@ -480,6 +539,11 @@
   .page-tab.column-check[aria-selected='true'] {
     color: #8e44ad;
     border-bottom-color: #8e44ad;
+  }
+
+  .page-tab.column-trash[aria-selected='true'] {
+    color: #3c3c44;
+    border-bottom-color: #6b6b76;
   }
 
   /* 横にスワイプして、1ページずつぴったり止まる */
@@ -537,8 +601,14 @@
     height: 34px;
   }
 
-  .delete {
+  .delete,
+  .restore {
     padding: 5px 10px;
     font-size: 13px;
+  }
+
+  .purge {
+    width: 34px;
+    height: 34px;
   }
 }

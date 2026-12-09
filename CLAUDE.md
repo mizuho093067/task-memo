@@ -31,9 +31,11 @@
 - `src/firebase.js` — Firebase の初期化と Google ログイン・ログアウト
 - `src/firebaseConfig.js` — Firebase の設定値（公開して問題ない値）。空の間は同期機能を出さない
 - `firestore.rules` — Firestore のセキュリティルール（本人のデータだけ読み書き可）。変更したら Firebase コンソールにも反映する
+- `src/trash.js` — 削除済みの判定（`deletedAt` = 削除日時）と、7日で自動削除するための期限計算
+- `src/components/TrashList.jsx` — 削除済みの一覧（元に戻す・完全に削除）
 - `src/components/SyncBar.jsx` — 同期の状態表示とログイン・ログアウトのボタン
 - `src/components/DeadlinePicker.jsx` — 期限を1つ選ぶ欄（追加フォームと期限変更の両方で使う）
-- `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。通常のタスクと ★確認 の2列で使う（PC は横に2列、スマホは横スワイプで1列ずつ）
+- `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。通常のタスクと ★確認 の2列で使う（PC は「タスク・★確認・削除済み」の3列、スマホは横スワイプで1列ずつ）
 - `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる。削除の左のつまみでドラッグ並べ替え（つまみに触れている間はスクロール・横スワイプを止める）
 - `src/App.css` — アプリのスタイル
 - `src/index.css` — ページ全体の基本スタイル
