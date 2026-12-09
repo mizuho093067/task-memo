@@ -8,7 +8,11 @@ export const DEADLINES = [
   { id: 'month', mark: 'M', label: '1ヵ月以内' },
   { id: 'year', mark: 'Y', label: '年内' },
   { id: 'future', mark: 'F', label: 'いつか' },
+  // 確認は期限ではなく「確認待ち」の置き場。一覧とは別の列（スマホでは右のページ）に表示する
+  { id: 'check', mark: '★', label: '確認' },
 ]
+
+export const CHECK_DEADLINE = 'check'
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 
@@ -44,7 +48,7 @@ export const getTaskMark = (task) => {
 
 // ---- 並べ替え ----
 
-// 期限が実際にいつになるか（その日の 0 時）。F と期限なしは無限大（いちばん後ろ）
+// 期限が実際にいつになるか（その日の 0 時）。F・確認・期限なしは無限大（いちばん後ろ）
 // W / M / Y は追加した日が基準。追加日を記録する前のタスクは now を追加日とみなす
 const getDueDay = (task, now) => {
   const created = new Date(task.createdAt ?? now)
@@ -67,7 +71,7 @@ const getDueDay = (task, now) => {
   }
 }
 
-// 選択肢の並び順（S, 日付, W, M, Y, F）。同じ日のときに使う。期限なしは最後
+// 選択肢の並び順（S, 日付, W, M, Y, F, ★）。同じ日のときに使う。期限なしは最後
 const getDeadlineRank = (task) => {
   const index = DEADLINES.findIndex((d) => d.id === task.deadline)
   return index === -1 ? DEADLINES.length : index

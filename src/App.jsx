@@ -1,24 +1,10 @@
-import {
-  closestCenter,
-  DndContext,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from '@dnd-kit/sortable'
-import { useState } from 'react'
+import { arrayMove } from '@dnd-kit/sortable'
+import { useRef, useState } from 'react'
 import './App.css'
 import DeadlinePicker from './components/DeadlinePicker.jsx'
 import SyncBar from './components/SyncBar.jsx'
-import TaskItem from './components/TaskItem.jsx'
-import { DEADLINES, sortByDeadline } from './deadlines.js'
+import TaskList from './components/TaskList.jsx'
+import { CHECK_DEADLINE, DEADLINES, sortByDeadline } from './deadlines.js'
 import { useSyncedTasks } from './useSyncedTasks.js'
 
 function App() {
@@ -27,12 +13,9 @@ function App() {
   const [text, setText] = useState('')
   const [deadline, setDeadline] = useState(DEADLINES[0].id)
   const [dueDate, setDueDate] = useState('')
-
-  // マウス・指はつまみを少し動かしたらドラッグ開始。キーボードでも並べ替えられる
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
+  // スマホで表示中のページ（0: タスク / 1: ★確認）
+  const [page, setPage] = useState(0)
+  const columnsRef = useRef(null)
 
   // 日付指定を選んだのに日付が空のときや、読み込み中は追加できない
   const canAdd = !loading && text.trim() !== '' && (deadline !== 'date' || dueDate !== '')
@@ -74,11 +57,10 @@ function App() {
     )
   }
 
-  // ドラッグで並べ替えたとき
-  const moveTask = ({ active, over }) => {
-    if (!over || active.id === over.id) return
-    const from = tasks.findIndex((t) => t.id === active.id)
-    const to = tasks.findIndex((t) => t.id === over.id)
+  // ドラッグで並べ替えたとき（同じ列の中で動かすので、全体の並びの中で入れ替えればよい）
+  const moveTask = (activeId, overId) => {
+    const from = tasks.findIndex((t) => t.id === activeId)
+    const to = tasks.findIndex((t) => t.id === overId)
     setTasks(arrayMove(tasks, from, to))
   }
 
@@ -87,12 +69,40 @@ function App() {
     setDueDate(next.dueDate)
   }
 
-  const doneCount = tasks.filter((t) => t.done).length
+  // スマホ：横にスワイプしたら、表示中のページをタブに反映する
+  const syncPageWithScroll = (e) => {
+    const { scrollLeft, clientWidth } = e.currentTarget
+    setPage(Math.round(scrollLeft / clientWidth))
+  }
+
+  // スマホ：タブをタップしたら、そのページまでスクロールする
+  const showPage = (index) => {
+    const columns = columnsRef.current
+    columns.scrollTo({ left: index * columns.clientWidth, behavior: 'smooth' })
+  }
+
+  const mainTasks = tasks.filter((t) => t.deadline !== CHECK_DEADLINE)
+  const checkTasks = tasks.filter((t) => t.deadline === CHECK_DEADLINE)
+  const countLabel = (list) => `${list.filter((t) => t.done).length}/${list.length}`
+
+  const listHandlers = {
+    onMove: moveTask,
+    onToggle: toggleTask,
+    onDelete: deleteTask,
+    onChangeDeadline: changeTaskDeadline,
+  }
+
+  const pages = [
+    { title: 'タスク', tasks: mainTasks, emptyMessage: 'タスクはまだありません' },
+    { title: '★ 確認', tasks: checkTasks, emptyMessage: '確認するタスクはありません', className: 'column-check' },
+  ]
 
   return (
     <main className="board">
-      <h1>タスクボード</h1>
-      <SyncBar user={user} syncError={syncError} />
+      <header className="board-header">
+        <h1>タスクメモ</h1>
+        <SyncBar user={user} syncError={syncError} />
+      </header>
 
       <form className="add-form" onSubmit={addTask}>
         <input
@@ -115,33 +125,35 @@ function App() {
 
       {loading ? (
         <p className="empty">読み込み中…</p>
-      ) : tasks.length === 0 ? (
-        <p className="empty">タスクはまだありません</p>
       ) : (
         <>
-          <p className="summary">
-            {doneCount} / {tasks.length} 件完了（マークをタップで期限を変更、左端のつまみをドラッグで並べ替え）
-          </p>
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            modifiers={[restrictToVerticalAxis, restrictToParentElement]}
-            onDragEnd={moveTask}
-          >
-            <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-              <ul className="task-list">
-                {tasks.map((task) => (
-                  <TaskItem
-                    key={task.id}
-                    task={task}
-                    onToggle={toggleTask}
-                    onDelete={deleteTask}
-                    onChangeDeadline={changeTaskDeadline}
-                  />
-                ))}
-              </ul>
-            </SortableContext>
-          </DndContext>
+          {/* スマホだけに出すタブ。スワイプでもタップでもページを切り替えられる */}
+          <div className="page-tabs" role="tablist">
+            {pages.map((p, index) => (
+              <button
+                key={p.title}
+                type="button"
+                role="tab"
+                aria-selected={page === index}
+                className={`page-tab ${p.className ?? ''}`}
+                onClick={() => showPage(index)}
+              >
+                {p.title} <span className="count">{countLabel(p.tasks)}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* PC では2列で並べ、スマホでは横スワイプで1列ずつ見る */}
+          <div className="columns" ref={columnsRef} onScroll={syncPageWithScroll}>
+            {pages.map((p) => (
+              <section key={p.title} className={`column ${p.className ?? ''}`} aria-label={p.title}>
+                <h2 className="column-title">
+                  {p.title} <span className="count">{countLabel(p.tasks)} 件完了</span>
+                </h2>
+                <TaskList tasks={p.tasks} emptyMessage={p.emptyMessage} {...listHandlers} />
+              </section>
+            ))}
+          </div>
         </>
       )}
     </main>

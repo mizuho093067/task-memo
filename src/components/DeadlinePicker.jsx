@@ -1,6 +1,6 @@
 import { DEADLINES } from '../deadlines.js'
 
-// 期限（S / 日付 / W / M / Y / F）を1つ選ぶ欄。
+// 期限（S / 日付 / W / M / Y / F / ★確認）を1つ選ぶ欄。
 // 選び直すたびに onChange({ deadline, dueDate }) を呼ぶ
 function DeadlinePicker({ name, deadline, dueDate, onChange, autoFocus = false }) {
   return (

@@ -1,12 +1,21 @@
 .board {
   max-width: 980px;
-  margin: 48px auto;
+  margin: 24px auto;
   padding: 0 16px;
 }
 
+/* 表題と同期の状態を1行に並べる */
+.board-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 12px;
+}
+
 .board h1 {
-  margin: 0 0 12px;
-  font-size: 28px;
+  margin: 0;
+  font-size: 20px;
 }
 
 .add-form {
@@ -14,7 +23,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .add-form input[type='text'] {
@@ -47,15 +56,40 @@
   cursor: not-allowed;
 }
 
-.summary,
 .empty {
+  margin: 0;
+  padding: 24px 0;
   color: #6b6b76;
   font-size: 14px;
+  text-align: center;
 }
 
-.empty {
-  text-align: center;
-  padding: 32px 0;
+/* ---- タスク列（PC: 2列 / スマホ: 横スワイプで1列ずつ） ---- */
+.columns {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.column-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #3c3c44;
+}
+
+.column-check .column-title {
+  color: #8e44ad;
+}
+
+.count {
+  font-weight: normal;
+  color: #6b6b76;
+}
+
+/* スマホ用のタブ。PC では出さない */
+.page-tabs {
+  display: none;
 }
 
 .task-list {
@@ -66,8 +100,8 @@
 
 .task {
   position: relative;
-  padding: 12px 12px 12px 6px;
-  margin-bottom: 8px;
+  padding: 6px 8px 6px 2px;
+  margin-bottom: 4px;
   background: #fff;
   border: 1px solid #e2e2e8;
   border-radius: 8px;
@@ -147,8 +181,9 @@
 }
 
 .delete {
-  padding: 6px 12px;
-  font-size: 14px;
+  flex-shrink: 0;
+  padding: 3px 10px;
+  font-size: 13px;
   color: #c0392b;
   background: transparent;
   border: 1px solid #e6b8b2;
@@ -182,6 +217,9 @@
   --deadline-text: #1f1f24;
   --deadline-accent: #7aa82a;
 }
+.deadline-check {
+  --deadline-color: #8e44ad;
+}
 .deadline-future {
   --deadline-color: #fff;
   --deadline-text: #1f1f24;
@@ -189,7 +227,7 @@
   --deadline-border: #b8b8c0;
 }
 
-/* 期限マーク（S / W / M / Y / F） */
+/* 期限マーク（S / W / M / Y / F / ★） */
 .mark {
   display: inline-flex;
   align-items: center;
@@ -329,9 +367,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-bottom: 20px;
-  font-size: 14px;
+  gap: 4px 10px;
+  font-size: 13px;
 }
 
 .sync-status {
@@ -344,8 +381,8 @@
 }
 
 .sync-button {
-  padding: 6px 14px;
-  font-size: 14px;
+  padding: 4px 12px;
+  font-size: 13px;
   color: #fff;
   background: #4f6bed;
   border: none;
@@ -363,4 +400,128 @@
   flex-basis: 100%;
   margin: 0;
   color: #c0392b;
+}
+
+/* ---- スマホ（幅 700px 以下） ---- */
+@media (max-width: 700px) {
+  .board {
+    margin: 8px auto;
+    padding: 0 8px;
+  }
+
+  .board-header {
+    margin-bottom: 8px;
+  }
+
+  .board h1 {
+    font-size: 18px;
+  }
+
+  /* 入力欄と「追加」を1行目に、期限の選択肢をその下に並べる */
+  .add-form {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .add-form input[type='text'] {
+    flex-basis: 0;
+    padding: 8px 10px;
+  }
+
+  .add-form button[type='submit'] {
+    order: 1;
+    padding: 8px 16px;
+  }
+
+  .add-form .deadline-picker {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .deadline-option {
+    padding: 4px 6px 4px 4px;
+    font-size: 12px;
+  }
+
+  .deadline-option .mark {
+    min-width: 20px;
+    height: 20px;
+  }
+
+  /* 表示中のページが分かるタブ。下にスクロールしても画面の上端に残る */
+  .page-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    margin: 0 -8px 6px;
+    padding: 0 8px;
+    background: #f7f7fa;
+    border-bottom: 1px solid #e2e2e8;
+  }
+
+  .page-tab {
+    flex: 1;
+    padding: 6px 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #9a9aa3;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .page-tab[aria-selected='true'] {
+    color: #1f1f24;
+    border-bottom-color: #4f6bed;
+  }
+
+  .page-tab.column-check[aria-selected='true'] {
+    color: #8e44ad;
+    border-bottom-color: #8e44ad;
+  }
+
+  /* 横にスワイプして、1ページずつぴったり止まる */
+  .columns {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .columns::-webkit-scrollbar {
+    display: none;
+  }
+
+  .column {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* 列の見出しはタブと同じ内容なので出さない */
+  .column-title {
+    display: none;
+  }
+
+  .task {
+    padding: 4px 6px 4px 0;
+    font-size: 15px;
+  }
+
+  .task-row {
+    gap: 8px;
+  }
+
+  .drag-handle {
+    height: 32px;
+  }
+
+  .delete {
+    padding: 2px 8px;
+    font-size: 12px;
+  }
 }
