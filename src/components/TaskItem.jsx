@@ -1,15 +1,31 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 
-// タスク1件。マークをタップすると期限を選び直せる。右端（削除の右）のつまみをドラッグすると並べ替えられる
+// タスク1件。マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる
 function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id })
   // 期限を選び直している間の値。null のときは閉じている
   const [editing, setEditing] = useState(null)
+
+  // つまみに指が触れている間は、ブラウザのスクロールや横スワイプ（確認ページへの移動）を止める。
+  // touch-action: none だけでは止まらないブラウザ（iPhone の Safari など）があるため
+  const handleRef = useCallback(
+    (node) => {
+      setActivatorNodeRef(node)
+      if (!node) return
+      const preventScroll = (e) => e.preventDefault()
+      node.addEventListener('touchmove', preventScroll, { passive: false })
+      return () => {
+        node.removeEventListener('touchmove', preventScroll)
+        setActivatorNodeRef(null)
+      }
+    },
+    [setActivatorNodeRef],
+  )
   const mark = getTaskMark(task)
   const checkboxId = `task-${task.id}`
 
@@ -54,12 +70,9 @@ function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
         <label htmlFor={checkboxId} className="title">
           {task.title}
         </label>
-        <button className="delete" onClick={() => onDelete(task.id)} aria-label={`「${task.title}」を削除`}>
-          削除
-        </button>
         <button
           type="button"
-          ref={setActivatorNodeRef}
+          ref={handleRef}
           className="drag-handle"
           aria-label={`「${task.title}」を並べ替え`}
           title="ドラッグして並べ替え"
@@ -74,6 +87,9 @@ function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
             <circle cx="2" cy="14" r="1.5" />
             <circle cx="8" cy="14" r="1.5" />
           </svg>
+        </button>
+        <button className="delete" onClick={() => onDelete(task.id)} aria-label={`「${task.title}」を削除`}>
+          削除
         </button>
       </div>
       {editing && (

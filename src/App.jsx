@@ -15,6 +15,8 @@ function App() {
   const [dueDate, setDueDate] = useState('')
   // スマホで表示中のページ（0: タスク / 1: ★確認）
   const [page, setPage] = useState(0)
+  // 並べ替え中は横スワイプ（ページ送り）を止める
+  const [dragging, setDragging] = useState(false)
   const columnsRef = useRef(null)
 
   // 日付指定を選んだのに日付が空のときや、読み込み中は追加できない
@@ -90,6 +92,7 @@ function App() {
     onToggle: toggleTask,
     onDelete: deleteTask,
     onChangeDeadline: changeTaskDeadline,
+    onDragActiveChange: setDragging,
   }
 
   const pages = [
@@ -144,7 +147,11 @@ function App() {
           </div>
 
           {/* PC では2列で並べ、スマホでは横スワイプで1列ずつ見る */}
-          <div className="columns" ref={columnsRef} onScroll={syncPageWithScroll}>
+          <div
+            className={dragging ? 'columns dragging' : 'columns'}
+            ref={columnsRef}
+            onScroll={syncPageWithScroll}
+          >
             {pages.map((p) => (
               <section key={p.title} className={`column ${p.className ?? ''}`} aria-label={p.title}>
                 <h2 className="column-title">

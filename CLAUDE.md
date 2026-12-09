@@ -34,7 +34,7 @@
 - `src/components/SyncBar.jsx` — 同期の状態表示とログイン・ログアウトのボタン
 - `src/components/DeadlinePicker.jsx` — 期限を1つ選ぶ欄（追加フォームと期限変更の両方で使う）
 - `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。通常のタスクと ★確認 の2列で使う（PC は横に2列、スマホは横スワイプで1列ずつ）
-- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる。右端（削除の右）のつまみでドラッグ並べ替え
+- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる。削除の左のつまみでドラッグ並べ替え（つまみに触れている間はスクロール・横スワイプを止める）
 - `src/App.css` — アプリのスタイル
 - `src/index.css` — ページ全体の基本スタイル
 

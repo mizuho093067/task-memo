@@ -3,8 +3,9 @@ import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifi
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import TaskItem from './TaskItem.jsx'
 
-// タスクの一覧（1列分）。右端のつまみをドラッグして列の中で並べ替えられる
-function TaskList({ tasks, emptyMessage, onMove, onToggle, onDelete, onChangeDeadline }) {
+// タスクの一覧（1列分）。削除の左のつまみをドラッグして列の中で並べ替えられる。
+// onDragActiveChange(true/false) で並べ替え中かどうかを知らせる
+function TaskList({ tasks, emptyMessage, onMove, onToggle, onDelete, onChangeDeadline, onDragActiveChange }) {
   // マウス・指はつまみを少し動かしたらドラッグ開始。キーボードでも並べ替えられる
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -18,7 +19,12 @@ function TaskList({ tasks, emptyMessage, onMove, onToggle, onDelete, onChangeDea
       sensors={sensors}
       collisionDetection={closestCenter}
       modifiers={[restrictToVerticalAxis, restrictToParentElement]}
-      onDragEnd={({ active, over }) => over && active.id !== over.id && onMove(active.id, over.id)}
+      onDragStart={() => onDragActiveChange(true)}
+      onDragCancel={() => onDragActiveChange(false)}
+      onDragEnd={({ active, over }) => {
+        onDragActiveChange(false)
+        if (over && active.id !== over.id) onMove(active.id, over.id)
+      }}
     >
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <ul className="task-list">
