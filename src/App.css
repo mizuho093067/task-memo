@@ -789,3 +789,115 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
+
+/* ---- 日付順（ピンク）/ 個別（水色）/ メモ（黄色）の色分け ---- */
+.mode-date {
+  --mode-color: #e8458b;
+  --mode-text: #fff;
+  --mode-idle: #c2185b;
+}
+.mode-memo {
+  --mode-color: #4fc3f7;
+  --mode-text: #08364d;
+  --mode-idle: #0277bd;
+}
+.mode-note {
+  --mode-color: #ffd60a;
+  --mode-text: #1f1f24;
+  --mode-idle: #9a7400;
+}
+
+.mode-switch .mode-button {
+  color: var(--mode-idle);
+}
+
+.mode-switch .mode-button[aria-selected='true'] {
+  color: var(--mode-text);
+  background: var(--mode-color);
+}
+
+/* ---- メモ ---- */
+.note-form {
+  align-items: flex-end;
+}
+
+.note-form textarea {
+  flex: 1 1 200px;
+  min-width: 0;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  border: 1px solid #c8c8d0;
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.note-form textarea:focus {
+  outline: 2px solid #4f6bed;
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+/* PC は「メモ・削除済み」の2列 */
+.columns.columns-note {
+  grid-template-columns: 3fr 2fr;
+}
+
+/* メモの本文。ふだんは最初の1行だけ、開くと全文 */
+.note-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  min-width: 0;
+  min-height: 28px;
+  padding: 2px 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.note-summary {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note-more {
+  flex-shrink: 0;
+  margin-left: 4px;
+  color: #9a9aa3;
+}
+
+.task.note.open .note-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.task.note.open .task-row {
+  align-items: flex-start;
+}
+
+.task.note {
+  border-left: 3px solid #ffd60a;
+}
+
+.note-chip {
+  color: #7a5c00;
+  background: #fff4bf;
+}
+
+/* 削除済みのメモも最初の1行だけ */
+.task.trashed .title {
+  min-width: 0;
+}
+
+.task.trashed .note-summary {
+  display: block;
+}

@@ -1,32 +1,15 @@
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
+import { useSortableItem } from '../useSortableItem.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
+import DragHandle from './DragHandle.jsx'
 
 // タスク1件。マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる。
 // simple のとき（個別メモ）は期限のマークを出さないシンプルなチェックリストの1行
 function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
-    useSortable({ id: task.id })
+  const { isDragging, rowProps, handleProps } = useSortableItem(task.id)
   // 期限を選び直している間の値。null のときは閉じている
   const [editing, setEditing] = useState(null)
-
-  // つまみに指が触れている間は、ブラウザのスクロールや横スワイプ（確認ページへの移動）を止める。
-  // touch-action: none だけでは止まらないブラウザ（iPhone の Safari など）があるため
-  const handleRef = useCallback(
-    (node) => {
-      setActivatorNodeRef(node)
-      if (!node) return
-      const preventScroll = (e) => e.preventDefault()
-      node.addEventListener('touchmove', preventScroll, { passive: false })
-      return () => {
-        node.removeEventListener('touchmove', preventScroll)
-        setActivatorNodeRef(null)
-      }
-    },
-    [setActivatorNodeRef],
-  )
   const mark = getTaskMark(task)
   const checkboxId = `task-${task.id}`
 
@@ -46,8 +29,7 @@ function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }
 
   return (
     <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      {...rowProps}
       className={['task', task.done && 'done', isDragging && 'dragging'].filter(Boolean).join(' ')}
       onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
     >
@@ -73,24 +55,7 @@ function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }
         <label htmlFor={checkboxId} className="title">
           {task.title}
         </label>
-        <button
-          type="button"
-          ref={handleRef}
-          className="drag-handle"
-          aria-label={`「${task.title}」を並べ替え`}
-          title="ドラッグして並べ替え"
-          {...attributes}
-          {...listeners}
-        >
-          <svg viewBox="0 0 10 16" width="10" height="16" aria-hidden="true">
-            <circle cx="2" cy="2" r="1.5" />
-            <circle cx="8" cy="2" r="1.5" />
-            <circle cx="2" cy="8" r="1.5" />
-            <circle cx="8" cy="8" r="1.5" />
-            <circle cx="2" cy="14" r="1.5" />
-            <circle cx="8" cy="14" r="1.5" />
-          </svg>
-        </button>
+        <DragHandle handleProps={handleProps} label={`「${task.title}」を並べ替え`} />
         <button className="delete" onClick={() => onDelete(task.id)} aria-label={`「${task.title}」を削除`}>
           削除
         </button>

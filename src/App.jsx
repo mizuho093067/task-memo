@@ -4,19 +4,25 @@ import './App.css'
 import DateBoard from './components/DateBoard.jsx'
 import MemoBoard from './components/MemoBoard.jsx'
 import ModeSwitch from './components/ModeSwitch.jsx'
+import NoteBoard from './components/NoteBoard.jsx'
 import SyncBar from './components/SyncBar.jsx'
 import TrashList from './components/TrashList.jsx'
 import { sortByDeadline } from './deadlines.js'
+import { firstLine, isNote, NOTE_TYPE } from './notes.js'
 import { createTab, touchTab } from './tabs.js'
 import { isDeleted, isExpired } from './trash.js'
 import { useSyncedData } from './useSyncedData.js'
 
-// 最後に開いていたメモの種類（端末ごとに覚える）
+// 最後に開いていたメモの種類（date: 日付順 / memo: 個別 / note: メモ）。端末ごとに覚える
 const MODE_KEY = 'task-memo.mode'
-const loadMode = () => (localStorage.getItem(MODE_KEY) === 'memo' ? 'memo' : 'date')
+const MODES = ['date', 'memo', 'note']
+const loadMode = () => {
+  const saved = localStorage.getItem(MODE_KEY)
+  return MODES.includes(saved) ? saved : 'date'
+}
 
-// タスク（tasks）とタブ（tabs）を持ち、日付順メモ・個別メモの両方の操作をまとめる。
-// タスクのうち tabId があるものが個別メモ、ないものが日付順メモ
+// タスク（tasks）とタブ（tabs）を持ち、日付順・個別・メモの操作をまとめる。
+// tasks のうち type: 'note' はメモ、tabId があるものは個別メモ、どちらでもないものは日付順メモ
 function App() {
   // 保存先（端末内 / Google ログイン中はクラウド）の切り替えは useSyncedData が行う
   const { tasks, tabs, saveData, user, loading, syncError } = useSyncedData()
@@ -41,6 +47,10 @@ function App() {
   // 個別メモ：タブの一番下に足す
   const addMemoTask = (tabId, title) =>
     saveTasks([...tasks, { id: crypto.randomUUID(), title, tabId, createdAt: Date.now(), done: false }], tabId)
+
+  // メモ：一番上に足す
+  const addNote = (text) =>
+    saveTasks([{ id: crypto.randomUUID(), type: NOTE_TYPE, title: text, createdAt: Date.now() }, ...tasks])
 
   const toggleTask = (id) =>
     saveTasks(
@@ -95,7 +105,8 @@ function App() {
   // 削除済みから完全に消す（元に戻せない）
   const purgeTask = (id) => {
     const task = tasks.find((t) => t.id === id)
-    if (!window.confirm(`「${task.title}」を完全に削除します。元に戻せません。よろしいですか？`)) return
+    const name = isNote(task) ? `メモ「${firstLine(task.title).slice(0, 30)}」` : `「${task.title}」`
+    if (!window.confirm(`${name}を完全に削除します。元に戻せません。よろしいですか？`)) return
     saveTasks(tasks.filter((t) => t.id !== id))
   }
 
@@ -154,11 +165,20 @@ function App() {
         <p className="empty">読み込み中…</p>
       ) : mode === 'date' ? (
         <DateBoard
-          tasks={activeTasks.filter((t) => !t.tabId)}
+          tasks={activeTasks.filter((t) => !t.tabId && !isNote(t))}
           trash={trash}
           trashCount={trashedTasks.length}
           onAdd={addDateTask}
           listHandlers={listHandlers}
+        />
+      ) : mode === 'note' ? (
+        <NoteBoard
+          notes={activeTasks.filter(isNote)}
+          trash={trash}
+          trashCount={trashedTasks.length}
+          onAdd={addNote}
+          onMove={moveTask}
+          onDelete={deleteTask}
         />
       ) : (
         <MemoBoard
