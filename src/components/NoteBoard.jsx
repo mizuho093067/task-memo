@@ -4,7 +4,7 @@ import NoteEditor from './NoteEditor.jsx'
 import NoteList from './NoteList.jsx'
 
 // メモ。一覧（「メモ・削除済み」の2ページ、PC は2列）と、右下の「＋」で開く画面いっぱいの書く画面
-function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onDelete }) {
+function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onEdit, onDelete }) {
   const [writing, setWriting] = useState(false)
   // 並べ替え中は横スワイプ（ページ送り）を止める
   const [dragging, setDragging] = useState(false)
@@ -22,7 +22,7 @@ function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onDelete }) {
     {
       title: 'メモ',
       count: String(notes.length),
-      content: <NoteList notes={notes} onMove={onMove} onDelete={onDelete} onDragActiveChange={setDragging} />,
+      content: <NoteList notes={notes} onMove={onMove} onEdit={onEdit} onDelete={onDelete} onDragActiveChange={setDragging} />,
     },
     { title: '削除済み', count: String(trashCount), className: 'column-trash', content: trash },
   ]

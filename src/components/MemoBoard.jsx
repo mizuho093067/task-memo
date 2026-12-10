@@ -14,7 +14,7 @@ const askTabName = (message, current = '') => {
   return trimmed === '' ? null : trimmed
 }
 
-// 個別メモ。自分で作ったタブごとのシンプルなチェックリスト。最後のページは削除済み（日付順と共通）
+// 個別メモ。自分で作ったタブごとのシンプルなリスト（期限なし）。最後のページは削除済み（日付順と共通）
 // タブは最後に使った順に並ぶ。ただし使っている最中に動くと押し間違えるので、
 // 並び替えるのは開いたとき（別のアプリから戻ってきたときも含む）だけ。新しく作ったタブはすぐ先頭に入る
 function MemoBoard({ tabs, tasks, trash, trashCount, onAddTask, onAddTab, onRenameTab, onDeleteTab, listHandlers }) {
@@ -143,7 +143,7 @@ function MemoBoard({ tabs, tasks, trash, trashCount, onAddTask, onAddTab, onRena
         </button>
         <div className="memo-tab-list" role="tablist" ref={tabBarRef}>
           {orderedTabs.map((tab, index) => {
-            const left = tasksOf(tab.id).filter((t) => !t.done).length
+            const count = tasksOf(tab.id).length
             return (
               <button
                 key={tab.id}
@@ -155,7 +155,7 @@ function MemoBoard({ tabs, tasks, trash, trashCount, onAddTask, onAddTab, onRena
                 onClick={() => selectPage(index)}
               >
                 {tab.name}
-                {left > 0 && <span className="count"> {left}</span>}
+                {count > 0 && <span className="count"> {count}</span>}
                 {page === index && <span className="memo-tab-more" aria-hidden="true"> ⋯</span>}
               </button>
             )

@@ -19,7 +19,7 @@ function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
   const addTask = (e) => {
     e.preventDefault()
     if (!canAdd) return
-    const task = { id: crypto.randomUUID(), title: text.trim(), deadline, createdAt: Date.now(), done: false }
+    const task = { id: crypto.randomUUID(), title: text.trim(), deadline, createdAt: Date.now() }
     if (deadline === 'date') task.dueDate = dueDate
     onAdd(task)
     setText('')
@@ -32,18 +32,17 @@ function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
 
   const mainTasks = tasks.filter((t) => t.deadline !== CHECK_DEADLINE)
   const checkTasks = tasks.filter((t) => t.deadline === CHECK_DEADLINE)
-  const countLabel = (list) => `${list.filter((t) => t.done).length}/${list.length}`
   const handlers = { ...listHandlers, onDragActiveChange: setDragging }
 
   const pages = [
     {
       title: 'タスク',
-      count: countLabel(mainTasks),
+      count: String(mainTasks.length),
       content: <TaskList tasks={mainTasks} emptyMessage="タスクはまだありません" {...handlers} />,
     },
     {
       title: '★ 確認',
-      count: countLabel(checkTasks),
+      count: String(checkTasks.length),
       className: 'column-check',
       content: <TaskList tasks={checkTasks} emptyMessage="確認するタスクはありません" {...handlers} />,
     },

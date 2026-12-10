@@ -7,8 +7,9 @@
 - プロジェクト名: task-memo
 - 概要: タスク管理アプリ「タスクメモ」（スマホでの利用が中心）。画面上部の切り替え（日付順: ピンク / 個別: 水色 / メモ: 黄色）で3種類のメモを使う
   - **日付順メモ**: 期限（S / 日付 / W / M / Y / F / ★確認）付きのタスク。追加のたびに期限の早い順に並ぶ
-  - **個別メモ**: 自分で作ったタブごとのシンプルなチェックリスト（期限なし）。タブは最後に使った順に並ぶ（並び替えは開いたとき・別アプリから戻ったときだけ）
-  - **メモ**: 長い文章も書けるメモ。右下の「＋」で画面いっぱいの書く画面を開き、「← 戻る」「OK」・端末の戻る操作で一覧の一番上に追加（書きかけは `task-memo.noteDraft` に一時保存）。一覧は最初の1行だけ、タップで全文。各行はつまみと削除だけ
+  - **個別メモ**: 自分で作ったタブごとのシンプルなリスト（期限なし）。タブは最後に使った順に並ぶ（並び替えは開いたとき・別アプリから戻ったときだけ）
+  - **メモ**: 長い文章も書けるメモ。右下の「＋」で画面いっぱいの書く画面を開き、「← 戻る」「OK」・端末の戻る操作で一覧の一番上に追加（書きかけは `task-memo.noteDraft` に一時保存）。一覧は最初の1行だけ、タップでその場に全文が開いて書き直せる（つまみと削除は右上に重ね、全文はその下まで横幅いっぱい）。各行はつまみと削除だけ
+  - タスク・メモとも、文字をタップするとその場で書き直せる。完了のチェックはない（不要なものは削除）
   - 削除済みは3つで共通の1ページ。削除から7日で自動的に消える
 
 ## 技術スタック
@@ -30,13 +31,13 @@
 
 ### データの形
 
-- タスク: `{ id, title, done, createdAt, deadline?, dueDate?, tabId?, deletedAt? }`。`type: 'note'` ならメモ（本文は `title`）、`tabId` があれば個別メモ、どちらでもなければ日付順メモ。`deletedAt` があれば削除済み
+- タスク: `{ id, title, createdAt, deadline?, dueDate?, tabId?, deletedAt? }`。`type: 'note'` ならメモ（本文は `title`）、`tabId` があれば個別メモ、どちらでもなければ日付順メモ。`deletedAt` があれば削除済み
 - タブ: `{ id, name, createdAt, lastUsedAt, deletedAt? }`。タブを削除すると中のタスクと一緒に削除済みになり、タスクを元に戻すとタブも戻る
 
 ### ファイル構成
 
 - `src/main.jsx` — エントリーポイント（`App` を描画）
-- `src/App.jsx` — タスク・タブのデータと全操作（追加・チェック・削除・並べ替え・期限変更・タブの作成/名前変更/削除・元に戻す・7日後の自動削除）、日付順/個別/メモの切り替え
+- `src/App.jsx` — タスク・タブのデータと全操作（追加・書き直し・削除・並べ替え・期限変更・タブの作成/名前変更/削除・元に戻す・7日後の自動削除）、日付順/個別/メモの切り替え
 - `src/useSyncedData.js` — タスクとタブの保存先を切り替えるフック（未ログイン: localStorage / ログイン中: Firestore を購読）。ログイン時に端末内のデータをクラウドへ足す
 - `src/usePager.js` — 横スワイプでページを切り替える入れ物用のフック（表示中のページ番号・指定ページへ移動）
 - `src/tabs.js` — 個別メモのタブの作成・「使った」記録（`lastUsedAt`）・使った順の並び
@@ -47,7 +48,7 @@
 - `src/components/MemoBoard.jsx` — 個別メモの画面（追加フォーム・タブ列・タブごとのページ・削除済み）
 - `src/components/NoteBoard.jsx` — メモの画面（「メモ・削除済み」の一覧と右下の「＋」。PC は2列）
 - `src/components/NoteEditor.jsx` — 画面いっぱいの書く画面。開くと履歴を1つ積み、戻る操作（popstate）で保存して閉じる。`index.html` の `interactive-widget=resizes-content` でキーボードの上までの高さになる
-- `src/components/NoteList.jsx` / `NoteItem.jsx` — メモの一覧と1件（最初の1行 / タップで全文。つまみと削除だけ）
+- `src/components/NoteList.jsx` / `NoteItem.jsx` — メモの一覧と1件（最初の1行 / タップでその場に全文を開いて書き直し。つまみと削除だけ）
 - `src/components/SortableArea.jsx` — 中の行をつまみのドラッグで並べ替えられる範囲（タスク・メモ共通）
 - `src/components/DragHandle.jsx` — 並べ替え用のつまみ「⋮⋮」
 - `src/components/TabMenu.jsx` — 表示中のタブを再タップしたときのメニュー（名前を変更・タブを削除）
@@ -60,7 +61,7 @@
 - `src/components/SyncBar.jsx` — 同期の状態表示とログイン・ログアウトのボタン
 - `src/components/DeadlinePicker.jsx` — 期限を1つ選ぶ欄（追加フォームと期限変更の両方で使う）
 - `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。日付順メモの「タスク」「★確認」と、個別メモの各タブで使う（`simple` のときは期限のマークなし）
-- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる（`simple` のときはマークなし）。削除の左のつまみでドラッグ並べ替え
+- `src/components/TaskItem.jsx` — タスク1件の表示。文字をタップするとその場で書き直せる。マークをタップすると期限を選び直せる（`simple` のときはマークなし）。削除の左のつまみでドラッグ並べ替え
 - `src/App.css` — アプリのスタイル
 - `src/index.css` — ページ全体の基本スタイル
 
@@ -91,7 +92,7 @@ https://mizuho093067.github.io/task-memo/
 | コンポーネント名 | PascalCase | `App`、`TaskItem` |
 | コンポーネントのファイル | コンポーネント名と同じ PascalCase + `.jsx` | `App.jsx`、`TaskItem.jsx` |
 | コンポーネント専用の CSS | コンポーネントと同じ名前 + `.css` で、同じ階層に置く | `App.css`、`TaskItem.css` |
-| CSS のクラス名 | kebab-case。状態は別クラスを付け足す | `task-list`、`add-form`、`task done` |
+| CSS のクラス名 | kebab-case。状態は別クラスを付け足す | `task-list`、`add-form`、`task dragging` |
 | state | 名詞 + `set` で始まる更新関数 | `[tasks, setTasks]`、`[text, setText]` |
 | イベント処理などの関数 | 動詞 + 名詞の camelCase | `addTask`、`toggleTask`、`deleteTask` |
 | 定数 | UPPER_SNAKE_CASE | `STORAGE_KEY` |

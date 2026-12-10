@@ -1,20 +1,45 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
 import { useSortableItem } from '../useSortableItem.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 import DragHandle from './DragHandle.jsx'
 
-// タスク1件。マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる。
-// simple のとき（個別メモ）は期限のマークを出さないシンプルなチェックリストの1行
-function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }) {
+// タスク1件。文字をタップするとその場で書き直せる（Enter かほかをタップで保存、Esc で取り消し）。
+// マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる。
+// simple のとき（個別メモ）は期限のマークを出さない
+function TaskItem({ task, simple = false, onEdit, onDelete, onChangeDeadline }) {
   const { isDragging, rowProps, handleProps } = useSortableItem(task.id)
   // 期限を選び直している間の値。null のときは閉じている
   const [editing, setEditing] = useState(null)
+  // 書き直している間の文字。null のときは書き直していない
+  const [titleDraft, setTitleDraft] = useState(null)
+  // Esc で取り消したときは、続いて起きる blur で保存しない
+  const cancelledRef = useRef(false)
   const mark = getTaskMark(task)
-  const checkboxId = `task-${task.id}`
 
   const openEditor = () => {
     setEditing(editing ? null : { deadline: task.deadline ?? null, dueDate: task.dueDate ?? '' })
+  }
+
+  const startTitleEdit = () => {
+    cancelledRef.current = false
+    setTitleDraft(task.title)
+  }
+
+  // 空にしたときや変わっていないときは元のまま
+  const saveTitle = () => {
+    const title = titleDraft?.trim()
+    if (!cancelledRef.current && title && title !== task.title) onEdit(task.id, title)
+    setTitleDraft(null)
+  }
+
+  const handleTitleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur()
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      cancelledRef.current = true
+      e.currentTarget.blur()
+    }
   }
 
   // S/W/M/Y/F はその場で確定。日付指定は日付が入ったときに確定する
@@ -30,16 +55,10 @@ function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }
   return (
     <li
       {...rowProps}
-      className={['task', task.done && 'done', isDragging && 'dragging'].filter(Boolean).join(' ')}
+      className={['task', isDragging && 'dragging'].filter(Boolean).join(' ')}
       onKeyDown={(e) => e.key === 'Escape' && setEditing(null)}
     >
       <div className="task-row">
-        <input
-          id={checkboxId}
-          type="checkbox"
-          checked={task.done}
-          onChange={() => onToggle(task.id)}
-        />
         {!simple && (
           <button
             type="button"
@@ -52,9 +71,22 @@ function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }
             {mark ? mark.text : '+'}
           </button>
         )}
-        <label htmlFor={checkboxId} className="title">
-          {task.title}
-        </label>
+        {titleDraft === null ? (
+          <button type="button" className="title title-button" onClick={startTitleEdit} title="タップで書き直す">
+            {task.title}
+          </button>
+        ) : (
+          <input
+            className="title-input"
+            value={titleDraft}
+            onChange={(e) => setTitleDraft(e.target.value)}
+            onBlur={saveTitle}
+            onKeyDown={handleTitleKeyDown}
+            enterKeyHint="done"
+            aria-label="タスクを書き直す"
+            autoFocus
+          />
+        )}
         <DragHandle handleProps={handleProps} label={`「${task.title}」を並べ替え`} />
         <button className="delete" onClick={() => onDelete(task.id)} aria-label={`「${task.title}」を削除`}>
           削除

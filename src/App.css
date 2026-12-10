@@ -176,14 +176,30 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  cursor: pointer;
 }
 
-.task input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  cursor: pointer;
+/* タスクの文字。タップするとその場で書き直す入力欄になる */
+.title-button {
+  min-height: 28px;
+  padding: 2px 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: none;
+  cursor: text;
+}
+
+.title-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  margin: -1px 0;
+  padding: 0 6px;
+  font: inherit;
+  border: 1px solid #4f6bed;
+  border-radius: 6px;
+  outline: none;
 }
 
 /* 並べ替え用のつまみ。指で触ってもページがスクロールしないよう touch-action: none */
@@ -223,21 +239,6 @@
   cursor: grabbing;
 }
 
-/* 完了済みタスクはグレー表示 */
-.task.done {
-  background: #f1f1f4;
-}
-
-.task.done .title {
-  color: #9a9aa3;
-  text-decoration: line-through;
-}
-
-.task.done .mark {
-  background: #b8b8c0;
-  color: #fff;
-  box-shadow: none;
-}
 
 .delete {
   flex-shrink: 0;
@@ -587,14 +588,22 @@
     gap: 10px;
   }
 
-  .task input[type='checkbox'] {
-    width: 20px;
-    height: 20px;
-  }
-
   .task .mark {
     min-width: 24px;
     height: 24px;
+  }
+
+  .task.note {
+    --note-controls-width: 94px;
+  }
+
+  .note-controls {
+    top: 7px;
+    height: 34px;
+  }
+
+  .note-body:not(.editing) {
+    min-height: 32px;
   }
 
   .drag-handle {
@@ -822,20 +831,36 @@
   grid-template-columns: 3fr 2fr;
 }
 
-/* メモの本文。ふだんは最初の1行だけ、開くと全文 */
-.note-text {
+/* メモ1件。つまみと削除は右上に重ね、開いた全文はその下まで横幅いっぱいに流れる。
+   --note-controls-width は「つまみ＋削除」の幅に、文字とのすき間を足したもの */
+.task.note {
+  --note-controls-width: 86px;
+}
+
+.note-controls {
+  position: absolute;
+  top: 6px;
+  right: 8px;
   display: flex;
-  flex: 1;
+  align-items: center;
+  gap: 10px;
+  height: 28px;
+}
+
+/* メモの本文。ふだんは最初の1行だけ、タップすると全文をその場で書き直せる */
+.note-body {
+  display: flex;
   align-items: baseline;
-  min-width: 0;
+  width: auto;
   min-height: 28px;
-  padding: 2px 0;
+  padding: 2px var(--note-controls-width) 2px 0;
   font: inherit;
   text-align: left;
   color: inherit;
   background: transparent;
   border: none;
-  cursor: pointer;
+  overflow: hidden;
+  cursor: text;
 }
 
 .note-summary {
@@ -851,15 +876,28 @@
   color: #9a9aa3;
 }
 
-.task.note.open .note-text {
+/* 書き直し中の全文。overflow を visible のままにして、つまみと削除の下まで回り込ませる */
+.note-body.editing {
   display: block;
+  min-height: 1.6em;
+  padding: 2px 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   line-height: 1.6;
+  outline: none;
 }
 
-.task.note.open .task-row {
-  align-items: flex-start;
+/* 1行目だけ、右上のつまみと削除の分をあける（2行目からは横幅いっぱい） */
+.note-body.editing::before {
+  content: '';
+  float: right;
+  width: var(--note-controls-width);
+  height: 1em;
+}
+
+.task.note.open {
+  border-color: #ffd60a;
+  box-shadow: 0 0 0 2px rgba(255, 214, 10, 0.35);
 }
 
 .task.note {

@@ -46,15 +46,16 @@ function App() {
 
   // 個別メモ：タブの一番下に足す
   const addMemoTask = (tabId, title) =>
-    saveTasks([...tasks, { id: crypto.randomUUID(), title, tabId, createdAt: Date.now(), done: false }], tabId)
+    saveTasks([...tasks, { id: crypto.randomUUID(), title, tabId, createdAt: Date.now() }], tabId)
 
   // メモ：一番上に足す
   const addNote = (text) =>
     saveTasks([{ id: crypto.randomUUID(), type: NOTE_TYPE, title: text, createdAt: Date.now() }, ...tasks])
 
-  const toggleTask = (id) =>
+  // 文字の書き直し（タスク・メモ共通）
+  const editTask = (id, title) =>
     saveTasks(
-      tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+      tasks.map((t) => (t.id === id ? { ...t, title } : t)),
       tabIdOf(id),
     )
 
@@ -148,7 +149,7 @@ function App() {
 
   const listHandlers = {
     onMove: moveTask,
-    onToggle: toggleTask,
+    onEdit: editTask,
     onDelete: deleteTask,
     onChangeDeadline: changeTaskDeadline,
   }
@@ -178,6 +179,7 @@ function App() {
           trashCount={trashedTasks.length}
           onAdd={addNote}
           onMove={moveTask}
+          onEdit={editTask}
           onDelete={deleteTask}
         />
       ) : (

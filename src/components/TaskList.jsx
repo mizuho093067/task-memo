@@ -3,7 +3,7 @@ import TaskItem from './TaskItem.jsx'
 
 // タスクの一覧（1列分）。削除の左のつまみをドラッグして列の中で並べ替えられる。
 // onDragActiveChange(true/false) で並べ替え中かどうかを知らせる
-function TaskList({ tasks, emptyMessage, simple = false, onMove, onToggle, onDelete, onChangeDeadline, onDragActiveChange }) {
+function TaskList({ tasks, emptyMessage, simple = false, onMove, onEdit, onDelete, onChangeDeadline, onDragActiveChange }) {
   if (tasks.length === 0) return <p className="empty">{emptyMessage}</p>
 
   return (
@@ -14,7 +14,7 @@ function TaskList({ tasks, emptyMessage, simple = false, onMove, onToggle, onDel
             key={task.id}
             task={task}
             simple={simple}
-            onToggle={onToggle}
+            onEdit={onEdit}
             onDelete={onDelete}
             onChangeDeadline={onChangeDeadline}
           />

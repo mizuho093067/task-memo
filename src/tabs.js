@@ -10,7 +10,7 @@ export const createTab = (name, now = Date.now()) => ({
   lastUsedAt: now,
 })
 
-// タブを「使った」ことにする（タスクの追加・チェック・削除・並べ替えのとき）
+// タブを「使った」ことにする（タスクの追加・書き直し・削除・並べ替えのとき）
 export const touchTab = (tabs, tabId, now = Date.now()) =>
   tabs.map((t) => (t.id === tabId ? { ...t, lastUsedAt: now } : t))
 
