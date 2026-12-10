@@ -4,8 +4,9 @@ import { useCallback, useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 
-// タスク1件。マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる
-function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
+// タスク1件。マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる。
+// simple のとき（個別メモ）は期限のマークを出さないシンプルなチェックリストの1行
+function TaskItem({ task, simple = false, onToggle, onDelete, onChangeDeadline }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
     useSortable({ id: task.id })
   // 期限を選び直している間の値。null のときは閉じている
@@ -57,16 +58,18 @@ function TaskItem({ task, onToggle, onDelete, onChangeDeadline }) {
           checked={task.done}
           onChange={() => onToggle(task.id)}
         />
-        <button
-          type="button"
-          className={mark ? `mark mark-button ${mark.className}` : 'mark mark-button mark-empty'}
-          onClick={openEditor}
-          title={mark ? `${mark.label}（タップで変更）` : '期限を設定'}
-          aria-label={mark ? `期限: ${mark.label}。タップで変更` : '期限を設定'}
-          aria-expanded={editing !== null}
-        >
-          {mark ? mark.text : '+'}
-        </button>
+        {!simple && (
+          <button
+            type="button"
+            className={mark ? `mark mark-button ${mark.className}` : 'mark mark-button mark-empty'}
+            onClick={openEditor}
+            title={mark ? `${mark.label}（タップで変更）` : '期限を設定'}
+            aria-label={mark ? `期限: ${mark.label}。タップで変更` : '期限を設定'}
+            aria-expanded={editing !== null}
+          >
+            {mark ? mark.text : '+'}
+          </button>
+        )}
         <label htmlFor={checkboxId} className="title">
           {task.title}
         </label>

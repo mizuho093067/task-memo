@@ -546,8 +546,9 @@
     border-bottom-color: #6b6b76;
   }
 
-  /* 横にスワイプして、1ページずつぴったり止まる */
+  /* 横にスワイプして、1ページずつぴったり止まる。一覧の下の空いたところでもスワイプできるように高さを取る */
   .columns {
+    min-height: 65vh;
     display: flex;
     gap: 0;
     overflow-x: auto;
@@ -611,4 +612,180 @@
     width: 34px;
     height: 34px;
   }
+}
+
+/* ---- 日付順 / 個別 の切り替え ---- */
+.mode-switch {
+  display: inline-flex;
+  padding: 2px;
+  background: #e8e8ee;
+  border-radius: 8px;
+}
+
+.mode-button {
+  padding: 4px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6b6b76;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.mode-button[aria-selected='true'] {
+  color: #1f1f24;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* ---- 個別メモ ---- */
+.memo-form input[type='text'] {
+  flex-basis: 0;
+}
+
+.memo-form input[type='text']:disabled {
+  background: #f1f1f4;
+}
+
+/* タブ列：左端に「＋」、残りは横にスクロール。下にスクロールしても上端に残る */
+.memo-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 6px;
+  background: #f7f7fa;
+  border-bottom: 1px solid #e2e2e8;
+}
+
+.memo-tab-add {
+  flex-shrink: 0;
+  width: 40px;
+  font-size: 20px;
+  color: #4f6bed;
+  background: transparent;
+  border: none;
+  border-right: 1px solid #e2e2e8;
+  cursor: pointer;
+}
+
+.memo-tab-list {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.memo-tab-list::-webkit-scrollbar {
+  display: none;
+}
+
+.memo-tab {
+  flex-shrink: 0;
+  padding: 8px 12px 6px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #9a9aa3;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.memo-tab[aria-selected='true'] {
+  color: #1f1f24;
+  border-bottom-color: #4f6bed;
+}
+
+.memo-tab-trash[aria-selected='true'] {
+  color: #3c3c44;
+  border-bottom-color: #6b6b76;
+}
+
+.memo-tab-more {
+  color: #9a9aa3;
+}
+
+/* 表示中のタブの操作（名前の変更・削除） */
+.tab-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  background: #fff;
+  border: 1px solid #e2e2e8;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tab-menu-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tab-menu button {
+  padding: 5px 12px;
+  font-size: 14px;
+  color: #3c3c44;
+  background: #fff;
+  border: 1px solid #c8c8d0;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tab-menu button.danger {
+  color: #c0392b;
+  border-color: #e6b8b2;
+}
+
+.tab-menu .tab-menu-close {
+  margin-left: auto;
+  border: none;
+  color: #9a9aa3;
+}
+
+/* 削除済みの一覧で、個別メモのタスクがどのタブのものかを示す */
+.tab-chip {
+  flex-shrink: 0;
+  max-width: 6em;
+  padding: 1px 6px;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #4f6bed;
+  background: #eef1fd;
+  border-radius: 4px;
+}
+
+/* 個別メモはPCでも1ページずつ（タブで切り替え、横スワイプも可）。
+   タブが前に増えたときにブラウザが表示位置を自動で補正しないよう overflow-anchor: none */
+.columns.pager {
+  overflow-anchor: none;
+  display: flex;
+  /* タスクが少ないページでも、一覧の下の空いたところを横にスワイプできるように */
+  min-height: 65vh;
+  gap: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.columns.pager::-webkit-scrollbar {
+  display: none;
+}
+
+.columns.pager.dragging {
+  overflow-x: hidden;
+}
+
+.columns.pager .column {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }

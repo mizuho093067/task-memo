@@ -5,7 +5,10 @@
 ## プロジェクト概要
 
 - プロジェクト名: task-memo
-- 概要: タスクを追加・完了切り替え・削除できるタスク管理アプリ「タスクメモ」（スマホでの利用が中心）
+- 概要: タスク管理アプリ「タスクメモ」（スマホでの利用が中心）。画面上部の切り替えで2種類のメモを使う
+  - **日付順メモ**: 期限（S / 日付 / W / M / Y / F / ★確認）付きのタスク。追加のたびに期限の早い順に並ぶ
+  - **個別メモ**: 自分で作ったタブごとのシンプルなチェックリスト（期限なし）。タブは最後に使った順に並ぶ（並び替えは開いたとき・別アプリから戻ったときだけ）
+  - 削除済みは両方で共通の1ページ。削除から7日で自動的に消える
 
 ## 技術スタック
 
@@ -17,26 +20,39 @@
 | スタイル | 素の CSS（`src/index.css` に全体、`src/App.css` にアプリ固有）。CSS フレームワークは使っていない |
 | 並べ替え（ドラッグ） | dnd-kit（`@dnd-kit/core` / `sortable` / `modifiers` / `utilities`）。マウス・タッチ・キーボード対応 |
 | 祝日判定 | `@holiday-jp/holiday_jp`（日本の祝日・振替休日のデータ入り） |
-| データ保存 | 未ログイン時はブラウザの localStorage（キー: `task-memo.tasks`）。Google ログイン中は Firebase Firestore の `users/{uid}`（`tasks` 配列）に保存し、端末間でリアルタイム同期 |
+| データ保存 | 未ログイン時はブラウザの localStorage（キー: `task-memo.tasks` / `task-memo.tabs`）。Google ログイン中は Firebase Firestore の `users/{uid}`（`tasks` 配列と `tabs` 配列。書き込みは `merge` で片方ずつ）に保存し、端末間でリアルタイム同期。表示中のメモの種類は端末ごとに `task-memo.mode` |
 | 認証 | Firebase Authentication（Google ログイン） |
 | Lint | oxlint（設定: `.oxlintrc.json`。Hooks のルール違反はエラー） |
 | ホスティング | GitHub Pages（GitHub Actions で自動デプロイ） |
 
 ### ファイル構成
 
+### データの形
+
+- タスク: `{ id, title, done, createdAt, deadline?, dueDate?, tabId?, deletedAt? }`。`tabId` があれば個別メモ、なければ日付順メモ。`deletedAt` があれば削除済み
+- タブ: `{ id, name, createdAt, lastUsedAt, deletedAt? }`。タブを削除すると中のタスクと一緒に削除済みになり、タスクを元に戻すとタブも戻る
+
+### ファイル構成
+
 - `src/main.jsx` — エントリーポイント（`App` を描画）
-- `src/App.jsx` — 画面全体とタスクの状態管理（追加・完了切り替え・削除・期限変更、localStorage への保存）
+- `src/App.jsx` — タスク・タブのデータと全操作（追加・チェック・削除・並べ替え・期限変更・タブの作成/名前変更/削除・元に戻す・7日後の自動削除）、日付順/個別の切り替え
+- `src/useSyncedData.js` — タスクとタブの保存先を切り替えるフック（未ログイン: localStorage / ログイン中: Firestore を購読）。ログイン時に端末内のデータをクラウドへ足す
+- `src/usePager.js` — 横スワイプでページを切り替える入れ物用のフック（表示中のページ番号・指定ページへ移動）
+- `src/tabs.js` — 個別メモのタブの作成・「使った」記録（`lastUsedAt`）・使った順の並び
+- `src/components/ModeSwitch.jsx` — 「日付順｜個別」の切り替え
+- `src/components/DateBoard.jsx` — 日付順メモの画面（期限付きの追加フォームと「タスク・★確認・削除済み」）
+- `src/components/MemoBoard.jsx` — 個別メモの画面（追加フォーム・タブ列・タブごとのページ・削除済み）
+- `src/components/TabMenu.jsx` — 表示中のタブを再タップしたときのメニュー（名前を変更・タブを削除）
 - `src/deadlines.js` — 期限の選択肢（S / 日付 / W / M / Y / F / ★確認）と、マークの文字・色（曜日・祝日判定）、期限の早い順の並べ替え（`sortByDeadline`）
-- `src/useSyncedTasks.js` — タスク一覧の保存先を切り替えるフック（未ログイン: localStorage / ログイン中: Firestore を購読）。ログイン時に端末内のタスクをクラウドへ足す
 - `src/firebase.js` — Firebase の初期化と Google ログイン・ログアウト
 - `src/firebaseConfig.js` — Firebase の設定値（公開して問題ない値）。空の間は同期機能を出さない
 - `firestore.rules` — Firestore のセキュリティルール（本人のデータだけ読み書き可）。変更したら Firebase コンソールにも反映する
 - `src/trash.js` — 削除済みの判定（`deletedAt` = 削除日時）と、7日で自動削除するための期限計算
-- `src/components/TrashList.jsx` — 削除済みの一覧（元に戻す・完全に削除）
+- `src/components/TrashList.jsx` — 削除済みの一覧（日付順・個別で共通。元に戻す・完全に削除。個別メモのタスクにはタブ名を表示）
 - `src/components/SyncBar.jsx` — 同期の状態表示とログイン・ログアウトのボタン
 - `src/components/DeadlinePicker.jsx` — 期限を1つ選ぶ欄（追加フォームと期限変更の両方で使う）
-- `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。通常のタスクと ★確認 の2列で使う（PC は「タスク・★確認・削除済み」の3列、スマホは横スワイプで1列ずつ）
-- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる。削除の左のつまみでドラッグ並べ替え（つまみに触れている間はスクロール・横スワイプを止める）
+- `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。日付順メモの「タスク」「★確認」と、個別メモの各タブで使う（`simple` のときは期限のマークなし）
+- `src/components/TaskItem.jsx` — タスク1件の表示。マークをタップすると期限を選び直せる（`simple` のときはマークなし）。削除の左のつまみでドラッグ並べ替え（つまみに触れている間はスクロール・横スワイプを止める）
 - `src/App.css` — アプリのスタイル
 - `src/index.css` — ページ全体の基本スタイル
 
