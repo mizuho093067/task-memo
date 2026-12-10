@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { getTaskMark } from '../deadlines.js'
 import { useSortableItem } from '../useSortableItem.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 import DragHandle from './DragHandle.jsx'
 
-// タスク1件。文字をタップするとその場で書き直せる（Enter かほかをタップで保存、Esc で取り消し）。
+// タスク1件。ふだんは1行だけ出し、文字をタップすると全文が見える大きさの入力欄で書き直せる
+// （Enter かほかをタップで保存、Esc で取り消し）。
 // マークをタップすると期限を選び直せる。削除の左のつまみをドラッグすると並べ替えられる。
 // simple のとき（個別メモ）は期限のマークを出さない
 function TaskItem({ task, simple = false, onEdit, onDelete, onChangeDeadline }) {
@@ -15,11 +16,20 @@ function TaskItem({ task, simple = false, onEdit, onDelete, onChangeDeadline }) 
   const [titleDraft, setTitleDraft] = useState(null)
   // Esc で取り消したときは、続いて起きる blur で保存しない
   const cancelledRef = useRef(false)
+  const titleInputRef = useRef(null)
   const mark = getTaskMark(task)
 
   const openEditor = () => {
     setEditing(editing ? null : { deadline: task.deadline ?? null, dueDate: task.dueDate ?? '' })
   }
+
+  // 入力欄の高さを中身に合わせて伸ばし、全文が見えるようにする
+  useLayoutEffect(() => {
+    const input = titleInputRef.current
+    if (!input) return
+    input.style.height = 'auto'
+    input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`
+  }, [titleDraft])
 
   const startTitleEdit = () => {
     cancelledRef.current = false
@@ -28,13 +38,17 @@ function TaskItem({ task, simple = false, onEdit, onDelete, onChangeDeadline }) 
 
   // 空にしたときや変わっていないときは元のまま
   const saveTitle = () => {
-    const title = titleDraft?.trim()
+    // タスクは1行なので、改行はスペースにする
+    const title = titleDraft?.replace(/\s*\n\s*/g, ' ').trim()
     if (!cancelledRef.current && title && title !== task.title) onEdit(task.id, title)
     setTitleDraft(null)
   }
 
   const handleTitleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.nativeEvent.isComposing) e.currentTarget.blur()
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+      e.preventDefault()
+      e.currentTarget.blur()
+    }
     if (e.key === 'Escape') {
       e.stopPropagation()
       cancelledRef.current = true
@@ -76,8 +90,10 @@ function TaskItem({ task, simple = false, onEdit, onDelete, onChangeDeadline }) 
             {task.title}
           </button>
         ) : (
-          <input
+          <textarea
+            ref={titleInputRef}
             className="title-input"
+            rows={1}
             value={titleDraft}
             onChange={(e) => setTitleDraft(e.target.value)}
             onBlur={saveTitle}

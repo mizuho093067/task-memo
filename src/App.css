@@ -180,6 +180,9 @@
 
 /* タスクの文字。タップするとその場で書き直す入力欄になる */
 .title-button {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   min-height: 28px;
   padding: 2px 0;
   font: inherit;
@@ -193,13 +196,20 @@
 .title-input {
   flex: 1;
   min-width: 0;
-  height: 30px;
   margin: -1px 0;
-  padding: 0 6px;
+  padding: 3px 6px;
   font: inherit;
+  line-height: 1.5;
+  resize: none;
+  overflow: hidden;
   border: 1px solid #4f6bed;
   border-radius: 6px;
   outline: none;
+}
+
+/* 書き直している間は、つまみ・削除・マークを上にそろえる */
+.task-row:has(.title-input) {
+  align-items: flex-start;
 }
 
 /* 並べ替え用のつまみ。指で触ってもページがスクロールしないよう touch-action: none */
@@ -595,6 +605,7 @@
 
   .task.note {
     --note-controls-width: 94px;
+    --note-controls-height: 34px;
   }
 
   .note-controls {
@@ -835,6 +846,7 @@
    --note-controls-width は「つまみ＋削除」の幅に、文字とのすき間を足したもの */
 .task.note {
   --note-controls-width: 86px;
+  --note-controls-height: 30px;
 }
 
 .note-controls {
@@ -887,12 +899,13 @@
   outline: none;
 }
 
-/* 1行目だけ、右上のつまみと削除の分をあける（2行目からは横幅いっぱい） */
+/* 右上のつまみと削除の横だけをあける（その下からは横幅いっぱい）。
+   高さは「つまみと削除」の下端まで */
 .note-body.editing::before {
   content: '';
   float: right;
   width: var(--note-controls-width);
-  height: 1em;
+  height: var(--note-controls-height);
 }
 
 .task.note.open {
