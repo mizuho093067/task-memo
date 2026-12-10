@@ -1,19 +1,21 @@
 import { useState } from 'react'
 import { usePager } from '../usePager.js'
+import NoteEditor from './NoteEditor.jsx'
 import NoteList from './NoteList.jsx'
 
-// メモ。複数行の文章を追加し、「メモ・削除済み」の2ページ（PC は2列）で見る
+// メモ。一覧（「メモ・削除済み」の2ページ、PC は2列）と、右下の「＋」で開く画面いっぱいの書く画面
 function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onDelete }) {
-  const [text, setText] = useState('')
+  const [writing, setWriting] = useState(false)
   // 並べ替え中は横スワイプ（ページ送り）を止める
   const [dragging, setDragging] = useState(false)
   const pager = usePager()
 
-  const addNote = (e) => {
-    e.preventDefault()
-    if (text.trim() === '') return
-    onAdd(text.trim())
-    setText('')
+  // 書く画面を閉じたとき。何か書いてあれば一覧の一番上に足し、メモのページを表示する
+  const finishWriting = (text) => {
+    setWriting(false)
+    if (text === '') return
+    onAdd(text)
+    pager.showPage(0)
   }
 
   const pages = [
@@ -27,19 +29,6 @@ function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onDelete }) {
 
   return (
     <>
-      <form className="add-form note-form" onSubmit={addNote}>
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="メモを入力（改行もできます）"
-          aria-label="新しいメモ"
-          rows={2}
-        />
-        <button type="submit" disabled={text.trim() === ''}>
-          追加
-        </button>
-      </form>
-
       {/* スマホだけに出すタブ。スワイプでもタップでもページを切り替えられる */}
       <div className="page-tabs" role="tablist">
         {pages.map((p, index) => (
@@ -67,6 +56,11 @@ function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onDelete }) {
           </section>
         ))}
       </div>
+
+      <button type="button" className="fab" onClick={() => setWriting(true)} aria-label="新しいメモを書く" title="新しいメモを書く">
+        ＋
+      </button>
+      {writing && <NoteEditor onDone={finishWriting} />}
     </>
   )
 }

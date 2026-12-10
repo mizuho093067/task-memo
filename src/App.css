@@ -817,28 +817,6 @@
 }
 
 /* ---- メモ ---- */
-.note-form {
-  align-items: flex-end;
-}
-
-.note-form textarea {
-  flex: 1 1 200px;
-  min-width: 0;
-  padding: 8px 10px;
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.5;
-  border: 1px solid #c8c8d0;
-  border-radius: 8px;
-  resize: vertical;
-}
-
-.note-form textarea:focus {
-  outline: 2px solid #4f6bed;
-  outline-offset: -1px;
-  border-color: transparent;
-}
-
 /* PC は「メモ・削除済み」の2列 */
 .columns.columns-note {
   grid-template-columns: 3fr 2fr;
@@ -900,4 +878,94 @@
 
 .task.trashed .note-summary {
   display: block;
+}
+
+/* 右下の「＋」（新しいメモを書く）。一覧の最後の行に重ならないよう、下に余白を取る */
+.columns-note {
+  padding-bottom: 88px;
+}
+
+.fab {
+  position: fixed;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 5;
+  width: 60px;
+  height: 60px;
+  font-size: 32px;
+  line-height: 1;
+  color: #1f1f24;
+  background: #ffd60a;
+  border: none;
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fab:active {
+  transform: scale(0.95);
+}
+
+/* 画面いっぱいの書く画面。キーボードが出たら、その上までの高さになる（index.html の interactive-widget） */
+.note-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: #fff;
+}
+
+.note-editor-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: 0 8px;
+  background: #fffbe6;
+  border-bottom: 1px solid #f0e2a0;
+}
+
+.note-editor-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #6b6b76;
+}
+
+.note-editor-back,
+.note-editor-ok {
+  padding: 8px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.note-editor-back {
+  color: #3c3c44;
+  background: transparent;
+  border: none;
+}
+
+.note-editor-ok {
+  color: #1f1f24;
+  background: #ffd60a;
+  border: none;
+}
+
+.note-editor-text {
+  flex: 1;
+  width: 100%;
+  padding: 16px;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #1f1f24;
+  background: #fff;
+  border: none;
+  outline: none;
+  resize: none;
 }
