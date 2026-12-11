@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { CHECK_DEADLINE, DEADLINES } from '../deadlines.js'
+import { CHECK_DEADLINE, DEADLINES, FUTURE_DEADLINE } from '../deadlines.js'
 import { usePager } from '../usePager.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
 import GrowingTextarea from './GrowingTextarea.jsx'
 import TaskList from './TaskList.jsx'
 
-// 日付順メモ。期限を選んで追加し、「タスク・★確認・削除済み」の3ページ（PC は3列）で見る
+// 日付順メモ。期限を選んで追加し、「タスク・★確認・いつか・削除済み」の4ページ（PC は4列）で見る
 function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
   const [text, setText] = useState('')
   const [deadline, setDeadline] = useState(DEADLINES[0].id)
@@ -31,8 +31,9 @@ function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
     setDueDate(next.dueDate)
   }
 
-  const mainTasks = tasks.filter((t) => t.deadline !== CHECK_DEADLINE)
+  const mainTasks = tasks.filter((t) => t.deadline !== CHECK_DEADLINE && t.deadline !== FUTURE_DEADLINE)
   const checkTasks = tasks.filter((t) => t.deadline === CHECK_DEADLINE)
+  const futureTasks = tasks.filter((t) => t.deadline === FUTURE_DEADLINE)
   const handlers = { ...listHandlers, onDragActiveChange: setDragging }
 
   const pages = [
@@ -46,6 +47,12 @@ function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
       count: String(checkTasks.length),
       className: 'column-check',
       content: <TaskList tasks={checkTasks} emptyMessage="確認するタスクはありません" {...handlers} />,
+    },
+    {
+      title: 'いつか',
+      count: String(futureTasks.length),
+      className: 'column-future',
+      content: <TaskList tasks={futureTasks} emptyMessage="いつかのタスクはありません" {...handlers} />,
     },
     { title: '削除済み', count: String(trashCount), className: 'column-trash', content: trash },
   ]
@@ -86,7 +93,7 @@ function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
         ))}
       </div>
 
-      {/* PC では3列で並べ、スマホでは横スワイプで1列ずつ見る */}
+      {/* PC では4列で並べ、スマホでは横スワイプで1列ずつ見る */}
       <div className={dragging ? 'columns dragging' : 'columns'} ref={pager.ref} onScroll={pager.onScroll}>
         {pages.map((p) => (
           <section key={p.title} className={`column ${p.className ?? ''}`} aria-label={p.title}>

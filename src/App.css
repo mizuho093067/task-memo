@@ -69,10 +69,10 @@
   text-align: center;
 }
 
-/* ---- タスク列（PC: 2列 / スマホ: 横スワイプで1列ずつ） ---- */
+/* ---- タスク列（PC: 4列 / スマホ: 横スワイプで1列ずつ） ---- */
 .columns {
   display: grid;
-  grid-template-columns: 4fr 3fr 3fr;
+  grid-template-columns: 4fr 3fr 3fr 3fr;
   gap: 16px;
   align-items: start;
 }
@@ -556,6 +556,11 @@
   .page-tab.column-check[aria-selected='true'] {
     color: #8e44ad;
     border-bottom-color: #8e44ad;
+  }
+
+  .page-tab.column-future[aria-selected='true'] {
+    color: #3c3c44;
+    border-bottom-color: #b8b8c0;
   }
 
   .page-tab.column-trash[aria-selected='true'] {

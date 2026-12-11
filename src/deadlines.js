@@ -7,12 +7,14 @@ export const DEADLINES = [
   { id: 'week', mark: 'W', label: '1週間以内' },
   { id: 'month', mark: 'M', label: '1ヵ月以内' },
   { id: 'year', mark: 'Y', label: '年内' },
+  // いつか・確認は、一覧とは別の列（スマホでは右のページ）に表示する
   { id: 'future', mark: 'F', label: 'いつか' },
-  // 確認は期限ではなく「確認待ち」の置き場。一覧とは別の列（スマホでは右のページ）に表示する
+  // 確認は期限ではなく「確認待ち」の置き場
   { id: 'check', mark: '★', label: '確認' },
 ]
 
 export const CHECK_DEADLINE = 'check'
+export const FUTURE_DEADLINE = 'future'
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 
