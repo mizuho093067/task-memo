@@ -21,21 +21,26 @@
 .add-form {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   margin-bottom: 12px;
 }
 
-.add-form input[type='text'] {
+/* 新しいタスクの入力欄。改行でき、書いた分だけ縦に伸びる */
+.add-form .add-input {
   flex: 1 1 200px;
   min-width: 0;
   padding: 10px 12px;
+  font: inherit;
   font-size: 16px;
+  line-height: 1.4;
+  resize: none;
+  overflow: hidden;
   border: 1px solid #c8c8d0;
   border-radius: 8px;
 }
 
-.add-form input[type='text']:focus {
+.add-form .add-input:focus {
   outline: 2px solid #4f6bed;
   outline-offset: -1px;
   border-color: transparent;
@@ -179,10 +184,11 @@
 }
 
 /* タスクの文字。タップするとその場で書き直す入力欄になる */
+/* ふだんは最初の1行だけ（2行目以降があれば「…」） */
 .title-button {
+  display: flex;
+  align-items: baseline;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
   min-height: 28px;
   padding: 2px 0;
   font: inherit;
@@ -493,7 +499,7 @@
     margin-bottom: 8px;
   }
 
-  .add-form input[type='text'] {
+  .add-form .add-input {
     flex-basis: 0;
     padding: 8px 10px;
   }
@@ -660,11 +666,11 @@
 }
 
 /* ---- 個別メモ ---- */
-.memo-form input[type='text'] {
+.memo-form .add-input {
   flex-basis: 0;
 }
 
-.memo-form input[type='text']:disabled {
+.memo-form .add-input:disabled {
   background: #f1f1f4;
 }
 
@@ -878,14 +884,14 @@
   cursor: text;
 }
 
-.note-summary {
+.line-summary {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.note-more {
+.line-more {
   flex-shrink: 0;
   margin-left: 4px;
   color: #9a9aa3;
@@ -925,12 +931,12 @@
   background: #fff4bf;
 }
 
-/* 削除済みのメモも最初の1行だけ */
+/* 削除済みも最初の1行だけ */
 .task.trashed .title {
   min-width: 0;
 }
 
-.task.trashed .note-summary {
+.task.trashed .line-summary {
   display: block;
 }
 

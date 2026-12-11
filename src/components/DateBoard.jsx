@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CHECK_DEADLINE, DEADLINES } from '../deadlines.js'
 import { usePager } from '../usePager.js'
 import DeadlinePicker from './DeadlinePicker.jsx'
+import GrowingTextarea from './GrowingTextarea.jsx'
 import TaskList from './TaskList.jsx'
 
 // 日付順メモ。期限を選んで追加し、「タスク・★確認・削除済み」の3ページ（PC は3列）で見る
@@ -52,10 +53,14 @@ function DateBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
   return (
     <>
       <form className="add-form" onSubmit={addTask}>
-        <input
-          type="text"
+        <GrowingTextarea
+          className="add-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            // 改行は Enter。PC は Ctrl（⌘）+ Enter でも追加できる
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.currentTarget.form.requestSubmit()
+          }}
           placeholder="新しいタスクを入力"
           aria-label="新しいタスク"
         />

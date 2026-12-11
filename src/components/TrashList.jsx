@@ -28,7 +28,7 @@ function TrashList({ tasks, tabs, onRestore, onPurge }) {
                 </span>
               )}
               <span className="title">
-                {note ? <span className="note-summary">{firstLine(task.title)}</span> : task.title}
+                <span className="line-summary">{firstLine(task.title)}</span>
                 <small className="days-left">あと{daysLeft(task)}日で消えます</small>
               </span>
               <button type="button" className="restore" onClick={() => onRestore(task.id)}>
@@ -38,7 +38,7 @@ function TrashList({ tasks, tabs, onRestore, onPurge }) {
                 type="button"
                 className="purge"
                 onClick={() => onPurge(task.id)}
-                aria-label={`「${note ? firstLine(task.title) : task.title}」を完全に削除`}
+                aria-label={`「${firstLine(task.title)}」を完全に削除`}
                 title="完全に削除"
               >
                 ✕

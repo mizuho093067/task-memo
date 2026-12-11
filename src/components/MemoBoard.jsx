@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { DEFAULT_TAB_NAME, orderTabsByUse } from '../tabs.js'
 import { usePager } from '../usePager.js'
 import TabMenu from './TabMenu.jsx'
+import GrowingTextarea from './GrowingTextarea.jsx'
 import TaskList from './TaskList.jsx'
 
 const TAB_NAME_MAX = 20
@@ -123,10 +124,14 @@ function MemoBoard({ tabs, tasks, trash, trashCount, onAddTask, onAddTab, onRena
   return (
     <>
       <form className="add-form memo-form" onSubmit={addTask}>
-        <input
-          type="text"
+        <GrowingTextarea
+          className="add-input"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            // 改行は Enter。PC は Ctrl（⌘）+ Enter でも追加できる
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) e.currentTarget.form.requestSubmit()
+          }}
           placeholder={currentTab ? `「${currentTab.name}」に追加` : 'タブを選ぶと追加できます'}
           aria-label="新しい項目"
           disabled={!currentTab}

@@ -44,9 +44,9 @@ function App() {
   // 日付順メモ：追加するたびに期限の早い順へ並べ直す
   const addDateTask = (task) => saveTasks(sortByDeadline([...tasks, task]))
 
-  // 個別メモ：タブの一番下に足す
+  // 個別メモ：タブの一番上に足す
   const addMemoTask = (tabId, title) =>
-    saveTasks([...tasks, { id: crypto.randomUUID(), title, tabId, createdAt: Date.now() }], tabId)
+    saveTasks([{ id: crypto.randomUUID(), title, tabId, createdAt: Date.now() }, ...tasks], tabId)
 
   // メモ：一番上に足す
   const addNote = (text) =>
@@ -106,7 +106,7 @@ function App() {
   // 削除済みから完全に消す（元に戻せない）
   const purgeTask = (id) => {
     const task = tasks.find((t) => t.id === id)
-    const name = isNote(task) ? `メモ「${firstLine(task.title).slice(0, 30)}」` : `「${task.title}」`
+    const name = `${isNote(task) ? 'メモ' : ''}「${firstLine(task.title).slice(0, 30)}」`
     if (!window.confirm(`${name}を完全に削除します。元に戻せません。よろしいですか？`)) return
     saveTasks(tasks.filter((t) => t.id !== id))
   }

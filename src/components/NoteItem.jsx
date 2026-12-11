@@ -73,8 +73,8 @@ function NoteItem({ note, onEdit, onDelete }) {
         />
       ) : (
         <button type="button" className="note-body" onClick={startEdit} title="タップで全文を開いて書き直す">
-          <span className="note-summary">{summary}</span>
-          {hasMoreLines(note.title) && <span className="note-more">…</span>}
+          <span className="line-summary">{summary}</span>
+          {hasMoreLines(note.title) && <span className="line-more">…</span>}
         </button>
       )}
     </li>
