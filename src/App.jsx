@@ -13,7 +13,7 @@ import { firstLine, isNote, NOTE_TYPE } from './notes.js'
 import { createTab, touchTab } from './tabs.js'
 import { isDeleted, isExpired } from './trash.js'
 import { useSyncedData } from './useSyncedData.js'
-import { insertDueYearly, isYearly, sortYearly, YEARLY_TYPE } from './yearly.js'
+import { insertDueYearly, isYearly, sortYearly, tagYearlyCopies, YEARLY_TYPE } from './yearly.js'
 
 // 最後に開いていたメモの種類（date: 日付順 / memo: 個別 / note: メモ / yearly: 年間）。端末ごとに覚える
 const MODE_KEY = 'task-memo.mode'
@@ -159,10 +159,11 @@ function App() {
     if (loading) return
     const now = Date.now()
     const keptTasks = tasks.filter((t) => !isExpired(t, now))
-    const withYearly = insertDueYearly(keptTasks, new Date(now))
-    const nextTasks = withYearly ?? keptTasks
+    const tagged = tagYearlyCopies(keptTasks)
+    const withYearly = insertDueYearly(tagged ?? keptTasks, new Date(now))
+    const nextTasks = withYearly ?? tagged ?? keptTasks
     const nextTabs = tabs.filter((tab) => !isDeleted(tab) || nextTasks.some((t) => t.tabId === tab.id))
-    if (withYearly || nextTasks.length !== tasks.length || nextTabs.length !== tabs.length) {
+    if (tagged || withYearly || nextTasks.length !== tasks.length || nextTabs.length !== tabs.length) {
       saveData({ tasks: nextTasks, tabs: nextTabs })
     }
     // saveData は毎回作り直される関数なので、データと loading・確認時刻の変化だけで確認する

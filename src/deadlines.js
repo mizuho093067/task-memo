@@ -33,7 +33,8 @@ const getDayType = (date) => {
   return 'weekday'
 }
 
-// タスクに表示するマークの情報。期限がない古いタスクは null
+// タスクに表示するマークの情報。期限がない古いタスクは null。
+// 年間から入ったタスク（fromYearly）の日付は、曜日にかかわらず緑
 export const getTaskMark = (task) => {
   const deadline = findDeadline(task.deadline)
   if (!deadline) return null
@@ -42,7 +43,7 @@ export const getTaskMark = (task) => {
     return {
       text: `${date.getMonth() + 1}/${date.getDate()}`,
       label: `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日（${WEEKDAYS[date.getDay()]}）`,
-      className: `deadline-date day-${getDayType(date)}`,
+      className: task.fromYearly ? 'deadline-yearly' : `deadline-date day-${getDayType(date)}`,
     }
   }
   return { text: deadline.mark, label: deadline.label, className: `deadline-${deadline.id}` }

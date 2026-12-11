@@ -75,10 +75,27 @@ export const insertDueYearly = (tasks, now = new Date()) => {
         deadline: 'date',
         dueDate: yearlyDates(item, year).start,
         createdAt: now.getTime(),
+        fromYearly: true,
       })
     }
     // 記録は直近の数年分だけ残す
     return { ...item, insertedYears: [...inserted, ...years].slice(-3) }
   })
   return added.length > 0 ? sortByDeadline([...nextTasks, ...added], now.getTime()) : null
+}
+
+// 年間から入ったことの印（fromYearly）を付ける前に入ったタスクに、印を付ける。
+// 年間の項目と同じ内容・同じ日付のものが対象。付けるものがなければ null
+export const tagYearlyCopies = (tasks) => {
+  const keys = new Set()
+  for (const item of tasks.filter(isYearly)) {
+    for (const year of item.insertedYears ?? []) keys.add(`${yearlyDates(item, year).start} ${item.title}`)
+  }
+  let changed = false
+  const nextTasks = tasks.map((t) => {
+    if (t.fromYearly || t.deadline !== 'date' || !keys.has(`${t.dueDate} ${t.title}`)) return t
+    changed = true
+    return { ...t, fromYearly: true }
+  })
+  return changed ? nextTasks : null
 }

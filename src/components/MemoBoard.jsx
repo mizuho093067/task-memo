@@ -116,7 +116,8 @@ function MemoBoard({ tabs, tasks, trash, trashCount, onAddTask, onAddTab, onRena
       return
     }
     setMenuOpen(false)
-    showPage(index)
+    // すぐにそのページへ切り替える（動いている途中に追加すると、途中のタブに入ってしまうため）
+    showPage(index, 'instant')
   }
 
   const handlers = { ...listHandlers, onDragActiveChange: setDragging }

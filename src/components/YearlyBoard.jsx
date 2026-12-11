@@ -63,31 +63,29 @@ function YearlyBoard({ tasks, trash, trashCount, onAdd, listHandlers }) {
         </button>
       </form>
 
+      {/* タブをタップしたらすぐにそのページへ切り替える（動いている途中に追加すると、途中の月に入ってしまうため） */}
       <div className="memo-tabs">
         <div className="memo-tab-list" role="tablist" ref={tabBarRef}>
-          {MONTHS.map((m, index) => {
-            const count = tasksOf(m).length
-            return (
-              <button
-                key={m}
-                type="button"
-                role="tab"
-                data-page={index}
-                aria-selected={page === index}
-                className="memo-tab"
-                onClick={() => showPage(index)}
-              >
-                {m}月{count > 0 && <span className="count"> {count}</span>}
-              </button>
-            )
-          })}
+          {MONTHS.map((m, index) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              data-page={index}
+              aria-selected={page === index}
+              className="memo-tab"
+              onClick={() => showPage(index, 'instant')}
+            >
+              {m}月
+            </button>
+          ))}
           <button
             type="button"
             role="tab"
             data-page={MONTHS.length}
             aria-selected={page === MONTHS.length}
             className="memo-tab memo-tab-trash"
-            onClick={() => showPage(MONTHS.length)}
+            onClick={() => showPage(MONTHS.length, 'instant')}
           >
             削除済み <span className="count">{trashCount}</span>
           </button>
