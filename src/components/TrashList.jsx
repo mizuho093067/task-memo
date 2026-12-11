@@ -1,9 +1,10 @@
 import { getTaskMark } from '../deadlines.js'
 import { firstLine, isNote } from '../notes.js'
 import { daysLeft, TRASH_DAYS } from '../trash.js'
+import { isYearly, yearlyLabel } from '../yearly.js'
 
 // 削除済みのタスクの一覧（日付順メモと個別メモで共通）。新しく削除したものが上。元に戻す・完全に削除ができる。
-// 個別メモのタスクには期限のマークの代わりにタブ名を、メモには「メモ」と最初の1行を出す
+// 個別メモのタスクには期限のマークの代わりにタブ名を、メモには「メモ」を、年間には月と日にちを出す
 function TrashList({ tasks, tabs, onRestore, onPurge }) {
   if (tasks.length === 0) {
     return <p className="empty">削除したタスクはありません（削除から{TRASH_DAYS}日で自動的に消えます）</p>
@@ -15,13 +16,19 @@ function TrashList({ tasks, tabs, onRestore, onPurge }) {
     <ul className="task-list">
       {sorted.map((task) => {
         const note = isNote(task)
-        const mark = task.tabId || note ? null : getTaskMark(task)
+        const yearly = isYearly(task)
+        const mark = task.tabId || note || yearly ? null : getTaskMark(task)
         const tab = task.tabId ? tabs.find((t) => t.id === task.tabId) : null
         return (
           <li key={task.id} className="task trashed">
             <div className="task-row">
               {task.tabId && <span className="tab-chip">{tab?.name ?? '個別'}</span>}
               {note && <span className="tab-chip note-chip">メモ</span>}
+              {yearly && (
+                <span className="tab-chip yearly-chip">
+                  年間 {task.month}月{yearlyLabel(task)}
+                </span>
+              )}
               {mark && (
                 <span className={`mark ${mark.className}`} title={mark.label}>
                   {mark.text}

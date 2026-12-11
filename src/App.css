@@ -296,6 +296,10 @@
 .deadline-check {
   --deadline-color: #8e44ad;
 }
+/* 年間の日にち（緑） */
+.deadline-yearly {
+  --deadline-color: #2e9d5b;
+}
 .deadline-future {
   --deadline-color: #fff;
   --deadline-text: #1f1f24;
@@ -429,6 +433,7 @@
   box-shadow: none;
 }
 
+.deadline-option select,
 .deadline-option input[type='date'] {
   padding: 0 2px;
   font: inherit;
@@ -645,7 +650,7 @@
   }
 }
 
-/* ---- 日付順 / 個別 の切り替え ---- */
+/* ---- 日付順 / 個別 / メモ / 年間 の切り替え ---- */
 .mode-switch {
   display: inline-flex;
   padding: 2px;
@@ -821,7 +826,7 @@
   scroll-snap-stop: always;
 }
 
-/* ---- 日付順（ピンク）/ 個別（水色）/ メモ（黄色）の色分け ---- */
+/* ---- 日付順（ピンク）/ 個別（水色）/ メモ（黄色）/ 年間（緑）の色分け ---- */
 .mode-date {
   --mode-color: #e8458b;
   --mode-text: #fff;
@@ -831,6 +836,11 @@
   --mode-color: #4fc3f7;
   --mode-text: #08364d;
   --mode-idle: #0277bd;
+}
+.mode-yearly {
+  --mode-color: #2e9d5b;
+  --mode-text: #fff;
+  --mode-idle: #1e7a44;
 }
 .mode-note {
   --mode-color: #ffd60a;
@@ -929,6 +939,12 @@
 
 .task.note {
   border-left: 3px solid #ffd60a;
+}
+
+.yearly-chip {
+  max-width: none;
+  color: #1e7a44;
+  background: #e3f4ea;
 }
 
 .note-chip {

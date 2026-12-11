@@ -7,26 +7,30 @@ import ModeSwitch from './components/ModeSwitch.jsx'
 import NoteBoard from './components/NoteBoard.jsx'
 import SyncBar from './components/SyncBar.jsx'
 import TrashList from './components/TrashList.jsx'
+import YearlyBoard from './components/YearlyBoard.jsx'
 import { sortByDeadline } from './deadlines.js'
 import { firstLine, isNote, NOTE_TYPE } from './notes.js'
 import { createTab, touchTab } from './tabs.js'
 import { isDeleted, isExpired } from './trash.js'
 import { useSyncedData } from './useSyncedData.js'
+import { insertDueYearly, isYearly, sortYearly, YEARLY_TYPE } from './yearly.js'
 
-// 最後に開いていたメモの種類（date: 日付順 / memo: 個別 / note: メモ）。端末ごとに覚える
+// 最後に開いていたメモの種類（date: 日付順 / memo: 個別 / note: メモ / yearly: 年間）。端末ごとに覚える
 const MODE_KEY = 'task-memo.mode'
-const MODES = ['date', 'memo', 'note']
+const MODES = ['date', 'memo', 'note', 'yearly']
 const loadMode = () => {
   const saved = localStorage.getItem(MODE_KEY)
   return MODES.includes(saved) ? saved : 'date'
 }
 
 // タスク（tasks）とタブ（tabs）を持ち、日付順・個別・メモの操作をまとめる。
-// tasks のうち type: 'note' はメモ、tabId があるものは個別メモ、どちらでもないものは日付順メモ
+// tasks のうち type: 'note' はメモ、type: 'yearly' は年間、tabId があるものは個別メモ、どれでもないものは日付順メモ
 function App() {
   // 保存先（端末内 / Google ログイン中はクラウド）の切り替えは useSyncedData が行う
   const { tasks, tabs, saveData, user, loading, syncError } = useSyncedData()
   const [mode, setMode] = useState(loadMode)
+  // 年間の項目を日付順メモに入れるか確かめる時刻。別のアプリから戻ってきたときにも確かめ直す
+  const [checkedAt, setCheckedAt] = useState(Date.now)
 
   const changeMode = (nextMode) => {
     setMode(nextMode)
@@ -47,6 +51,12 @@ function App() {
   // 個別メモ：タブの一番上に足す
   const addMemoTask = (tabId, title) =>
     saveTasks([{ id: crypto.randomUUID(), title, tabId, createdAt: Date.now() }, ...tasks], tabId)
+
+  // 年間：月・日にちの順に並べる
+  const addYearlyTask = (month, day, title) =>
+    saveTasks(
+      sortYearly([...tasks, { id: crypto.randomUUID(), type: YEARLY_TYPE, title, month, day, createdAt: Date.now() }]),
+    )
 
   // メモ：一番上に足す
   const addNote = (text) =>
@@ -73,8 +83,13 @@ function App() {
     saveTasks(arrayMove(tasks, from, to), tabIdOf(activeId))
   }
 
-  // 期限を変更する（日付順メモ）。日付指定以外に変えたときは日付を消す
-  const changeTaskDeadline = (id, next) =>
+  // 期限を変更する（日付順メモ）。日付指定以外に変えたときは日付を消す。
+  // 年間の項目は日にち（next.day）を変えて、並べ直す
+  const changeTaskDeadline = (id, next) => {
+    if (next.day !== undefined) {
+      saveTasks(sortYearly(tasks.map((t) => (t.id === id ? { ...t, day: next.day } : t))))
+      return
+    }
     saveTasks(
       tasks.map((t) => {
         if (t.id !== id) return t
@@ -84,6 +99,7 @@ function App() {
         return updated
       }),
     )
+  }
 
   // 削除済みから元に戻す（元の場所に戻る）。削除したタブのタスクなら、タブも元に戻す
   const restoreTask = (id) => {
@@ -130,18 +146,27 @@ function App() {
     })
   }
 
-  // 削除から7日たったタスクを自動で消す（開いたときと、データが変わったときに確認）。
-  // 削除したタブは、中のタスクがすべて消えた時点で一緒に消す
+  useEffect(() => {
+    const recheck = () => document.visibilityState === 'visible' && setCheckedAt(Date.now())
+    document.addEventListener('visibilitychange', recheck)
+    return () => document.removeEventListener('visibilitychange', recheck)
+  }, [])
+
+  // 開いたときと、データが変わったときに確認する：
+  // ・削除から7日たったタスクを自動で消す。削除したタブは、中のタスクがすべて消えた時点で一緒に消す
+  // ・時期が来た年間の項目（2か月先の月末まで）を日付順メモに入れる
   useEffect(() => {
     if (loading) return
     const now = Date.now()
-    const nextTasks = tasks.filter((t) => !isExpired(t, now))
+    const keptTasks = tasks.filter((t) => !isExpired(t, now))
+    const withYearly = insertDueYearly(keptTasks, new Date(now))
+    const nextTasks = withYearly ?? keptTasks
     const nextTabs = tabs.filter((tab) => !isDeleted(tab) || nextTasks.some((t) => t.tabId === tab.id))
-    if (nextTasks.length !== tasks.length || nextTabs.length !== tabs.length) {
+    if (withYearly || nextTasks.length !== tasks.length || nextTabs.length !== tabs.length) {
       saveData({ tasks: nextTasks, tabs: nextTabs })
     }
-    // saveData は毎回作り直される関数なので、データと loading の変化だけで確認する
-  }, [tasks, tabs, loading]) // eslint-disable-line react-hooks/exhaustive-deps
+    // saveData は毎回作り直される関数なので、データと loading・確認時刻の変化だけで確認する
+  }, [tasks, tabs, loading, checkedAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeTasks = tasks.filter((t) => !isDeleted(t))
   const trashedTasks = tasks.filter(isDeleted)
@@ -166,7 +191,7 @@ function App() {
         <p className="empty">読み込み中…</p>
       ) : mode === 'date' ? (
         <DateBoard
-          tasks={activeTasks.filter((t) => !t.tabId && !isNote(t))}
+          tasks={activeTasks.filter((t) => !t.tabId && !isNote(t) && !isYearly(t))}
           trash={trash}
           trashCount={trashedTasks.length}
           onAdd={addDateTask}
@@ -181,6 +206,14 @@ function App() {
           onMove={moveTask}
           onEdit={editTask}
           onDelete={deleteTask}
+        />
+      ) : mode === 'yearly' ? (
+        <YearlyBoard
+          tasks={activeTasks.filter(isYearly)}
+          trash={trash}
+          trashCount={trashedTasks.length}
+          onAdd={addYearlyTask}
+          listHandlers={listHandlers}
         />
       ) : (
         <MemoBoard
