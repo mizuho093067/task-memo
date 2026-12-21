@@ -9,7 +9,7 @@ function SortableArea({ ids, onMove, onDragActiveChange, children }) {
   // （すぐに動かしたときは、画面を下に引いて再読み込みするなどのふつうの操作になる）。キーボードでも並べ替えられる
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 150, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
