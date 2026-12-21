@@ -45,7 +45,7 @@
 - `src/tabs.js` — 個別メモのタブの作成・「使った」記録（`lastUsedAt`）・使った順の並び
 - `src/yearly.js` — 年間の判定・日にち（上旬・中旬・下旬）・月の中の並び（`sortYearly`）と、時期が来た項目を日付順メモのタスクにする処理（`insertDueYearly`）
 - `src/notes.js` — メモの判定（`type: 'note'`）と、一覧に出す最初の1行
-- `src/useSortableItem.js` — 並べ替えできる1行（タスク・メモ共通）用のフック。つまみに触れている間はスクロール・横スワイプを止める
+- `src/useSortableItem.js` — 並べ替えできる1行（タスク・メモ共通）用のフック。並べ替えが始まったらスクロールを止める（つまみの上では横スワイプも止める）
 - `src/components/ModeSwitch.jsx` — 「日付順｜個別｜メモ｜年間」の切り替え（色は `mode-{id}` クラス）
 - `src/components/DateBoard.jsx` — 日付順メモの画面（期限付きの追加フォームと「タスク・★確認・いつか・削除済み」）
 - `src/components/MemoBoard.jsx` — 個別メモの画面（追加フォーム・タブ列・タブごとのページ・削除済み）
@@ -67,7 +67,7 @@
 - `src/components/SyncBar.jsx` — 同期の状態表示とログイン・ログアウトのボタン
 - `src/components/DeadlinePicker.jsx` — 期限を1つ選ぶ欄（追加フォームと期限変更の両方で使う）
 - `src/components/TaskList.jsx` — タスク1列分の一覧とドラッグ並べ替え。日付順メモの「タスク」「★確認」「いつか」と、個別メモ・年間の各タブで使う（`simple` のときは期限のマークなし）
-- `src/components/TaskItem.jsx` — タスク1件の表示。文字をタップするとその場で書き直せる。マークをタップすると期限を選び直せる（`simple` のときはマークなし）。削除から離した中央寄りのつまみでドラッグ並べ替え（押し間違え防止）
+- `src/components/TaskItem.jsx` — タスク1件の表示。文字をタップするとその場で書き直せる。マークをタップすると期限を選び直せる（`simple` のときはマークなし）。つまみでドラッグ並べ替え（PC は削除から離した中央寄り、スマホは削除のすぐ左。スマホはつまみを少し長押ししてから動かす）
 - `src/App.css` — アプリのスタイル
 - `src/index.css` — ページ全体の基本スタイル
 

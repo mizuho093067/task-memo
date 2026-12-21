@@ -233,13 +233,19 @@
   border: none;
   border-radius: 6px;
   cursor: grab;
-  touch-action: none;
+  /* 縦のスクロールはそのまま（並べ替えが始まったら止める）、横スワイプはつまみの上では止める。
+     長押ししてもメニューや文字の選択が出ないように */
+  touch-action: pan-y;
+  -webkit-touch-callout: none;
+  user-select: none;
 }
 
-/* つまみは「削除」から離して中央寄りに置く（つまもうとして「削除」を押してしまわないように）。
-   PC は行が広いので、行の幅に合わせて離す */
-.task-row > .drag-handle {
-  margin-right: clamp(24px, 20%, 240px);
+/* PC のつまみは「削除」から離して中央寄りに置く（つまもうとして「削除」を押してしまわないように）。
+   行が広いので、行の幅に合わせて離す。スマホは内容が見えるよう「削除」のすぐ左 */
+@media (min-width: 701px) {
+  .task-row > .drag-handle {
+    margin-right: clamp(24px, 20%, 240px);
+  }
 }
 
 .drag-handle:hover {
@@ -630,14 +636,15 @@
     height: 24px;
   }
 
-  .task.note {
-    --note-controls-width: 132px;
+  /* 後ろにある PC 用の指定より優先させるため、一段くわしく書く */
+  .task-list .task.note {
+    --note-controls-width: 94px;
     --note-controls-height: 34px;
   }
 
-  .note-controls {
+  .task.note .note-controls {
     top: 7px;
-    gap: 40px;
+    gap: 10px;
     height: 34px;
   }
 
@@ -646,12 +653,8 @@
   }
 
   .drag-handle {
-    width: 44px;
+    width: 36px;
     height: 34px;
-  }
-
-  .task-row > .drag-handle {
-    margin-right: 40px;
   }
 
   .delete,
