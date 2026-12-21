@@ -27,7 +27,7 @@ const loadMode = () => {
 // tasks のうち type: 'note' はメモ、type: 'yearly' は年間、tabId があるものは個別メモ、どれでもないものは日付順メモ
 function App() {
   // 保存先（端末内 / Google ログイン中はクラウド）の切り替えは useSyncedData が行う
-  const { tasks, tabs, saveData, user, loading, syncError } = useSyncedData()
+  const { tasks, tabs, saveData, user, loading, synced, syncError } = useSyncedData()
   const [mode, setMode] = useState(loadMode)
   // 年間の項目を日付順メモに入れるか確かめる時刻。別のアプリから戻ってきたときにも確かめ直す
   const [checkedAt, setCheckedAt] = useState(Date.now)
@@ -156,7 +156,8 @@ function App() {
   // ・削除から7日たったタスクを自動で消す。削除したタブは、中のタスクがすべて消えた時点で一緒に消す
   // ・時期が来た年間の項目（2か月先の月末まで）を日付順メモに入れる
   useEffect(() => {
-    if (loading) return
+    // 最新のデータが届く前（古いキャッシュのまま）に書き込むと、ほかの端末の新しい内容を消してしまう
+    if (loading || !synced) return
     const now = Date.now()
     const keptTasks = tasks.filter((t) => !isExpired(t, now))
     const tagged = tagYearlyCopies(keptTasks)
@@ -167,7 +168,7 @@ function App() {
       saveData({ tasks: nextTasks, tabs: nextTabs })
     }
     // saveData は毎回作り直される関数なので、データと loading・確認時刻の変化だけで確認する
-  }, [tasks, tabs, loading, checkedAt]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tasks, tabs, loading, synced, checkedAt]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeTasks = tasks.filter((t) => !isDeleted(t))
   const trashedTasks = tasks.filter(isDeleted)
@@ -185,7 +186,7 @@ function App() {
       <header className="board-header">
         <h1>タスクメモ</h1>
         <ModeSwitch mode={mode} onChange={changeMode} />
-        <SyncBar user={user} syncError={syncError} />
+        <SyncBar user={user} synced={synced} syncError={syncError} />
       </header>
 
       {loading ? (

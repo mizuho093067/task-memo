@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { isSyncAvailable, signInWithGoogle, signOutUser } from '../firebase.js'
 
 // 同期の状態表示と、Google ログイン・ログアウトのボタン
-function SyncBar({ user, syncError }) {
+function SyncBar({ user, synced, syncError }) {
   const [signInError, setSignInError] = useState(null)
 
   if (!isSyncAvailable) return null
@@ -31,9 +31,11 @@ function SyncBar({ user, syncError }) {
       )}
       {user && (
         <>
-          <span className="sync-status sync-on">
-            {user.email ?? user.displayName} で同期中
-          </span>
+          {synced ? (
+            <span className="sync-status sync-on">{user.email ?? user.displayName} で同期中</span>
+          ) : (
+            <span className="sync-status sync-waiting">最新の情報を確認中…（終わるまで変更できません）</span>
+          )}
           <button type="button" className="sync-button secondary" onClick={signOutUser}>
             ログアウト
           </button>

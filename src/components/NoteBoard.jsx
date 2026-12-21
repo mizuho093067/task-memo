@@ -11,11 +11,13 @@ function NoteBoard({ notes, trash, trashCount, onAdd, onMove, onEdit, onDelete }
   const pager = usePager()
 
   // 書く画面を閉じたとき。何か書いてあれば一覧の一番上に足し、メモのページを表示する
+  // 保存できたかどうかを返す（書く画面が、書きかけを消してよいかの判断に使う）
   const finishWriting = (text) => {
     setWriting(false)
-    if (text === '') return
-    onAdd(text)
-    pager.showPage(0)
+    if (text === '') return true
+    const saved = onAdd(text)
+    if (saved) pager.showPage(0)
+    return saved
   }
 
   const pages = [

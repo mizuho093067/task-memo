@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 const DRAFT_KEY = 'task-memo.noteDraft'
 
 // 画面いっぱいの白紙でメモを書く画面。
-// 「← 戻る」「OK」、Android の戻る操作のどれでも、書いた内容を onDone(本文) で返して閉じる（空なら '' を返す）
+// 「← 戻る」「OK」、Android の戻る操作のどれでも、書いた内容を onDone(本文) で返して閉じる（空なら '' を返す）。
+// onDone が false を返したら保存できなかったので、書きかけは消さない
 function NoteEditor({ onDone }) {
   const [text, setText] = useState(() => localStorage.getItem(DRAFT_KEY) ?? '')
   const textRef = useRef(text)
@@ -24,8 +25,9 @@ function NoteEditor({ onDone }) {
   useEffect(() => {
     window.history.pushState({ noteEditor: true }, '')
     const finish = () => {
-      localStorage.removeItem(DRAFT_KEY)
-      onDoneRef.current(textRef.current.trim())
+      // 保存できなかったとき（false）は、書きかけを残して次に「＋」を押したときに続きから書けるようにする
+      const saved = onDoneRef.current(textRef.current.trim())
+      if (saved !== false) localStorage.removeItem(DRAFT_KEY)
     }
     window.addEventListener('popstate', finish)
     // 後ろの一覧がスクロールしないようにする

@@ -33,12 +33,16 @@ const mergeById = (cloud, local) => {
 // タスクとタブの保存先を切り替えるフック。
 // - ログインしていない: 端末内（localStorage）に保存
 // - Google でログイン中: Firestore の users/{uid}（tasks / tabs の2つの配列）に保存し、他の端末の変更もすぐ反映
-// ログインした時点で端末内にあったデータは、クラウドの一覧の後ろに足してから端末内を空にする
+// ログインした時点で端末内にあったデータは、クラウドの一覧の後ろに足してから端末内を空にする。
+// 開いた直後は端末内のキャッシュ（古いかもしれない）が先に届くので、サーバーの最新のデータが届くまで（synced）は
+// 書き込まない。古いデータのまま書き込むと、ほかの端末で入れた新しい内容が消えてしまうため
 export function useSyncedData() {
   // undefined はログイン状態の確認中
   const [user, setUser] = useState(auth ? undefined : null)
   const [data, setDataState] = useState(loadLocalData)
   const [cloudLoaded, setCloudLoaded] = useState(false)
+  // サーバーの最新のデータを表示しているか（キャッシュだけのときや、電波がないときは false）
+  const [synced, setSynced] = useState(false)
   const [syncError, setSyncError] = useState(null)
 
   useEffect(() => {
@@ -46,6 +50,7 @@ export function useSyncedData() {
     return onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser)
       setCloudLoaded(false)
+      setSynced(false)
       setSyncError(null)
       // ログアウトしたら端末内のデータ（ログイン時に空にしているので通常は空）を表示
       if (!nextUser) setDataState(loadLocalData())
@@ -80,9 +85,12 @@ export function useSyncedData() {
       if (cancelled) return
       unsubscribe = onSnapshot(
         ref,
+        // キャッシュからか、サーバーからかが変わったときにも知らせてもらう
+        { includeMetadataChanges: true },
         (snapshot) => {
           setDataState({ tasks: readList(snapshot, 'tasks'), tabs: readList(snapshot, 'tabs') })
           setCloudLoaded(true)
+          setSynced(!snapshot.metadata.fromCache)
         },
         (error) => setSyncError(error),
       )
@@ -101,16 +109,22 @@ export function useSyncedData() {
     FIELDS.forEach((field) => localStorage.setItem(STORAGE_KEYS[field], JSON.stringify(data[field])))
   }, [user, data])
 
-  // 一覧を更新する。変える一覧だけを渡す（例: saveData({ tasks })）。ログイン中はクラウドにも書き込む
+  // 一覧を更新する。変える一覧だけを渡す（例: saveData({ tasks })）。ログイン中はクラウドにも書き込む。
+  // ログイン中に最新のデータがまだ届いていないときは、変更しない（false を返す）
   const saveData = (changes) => {
+    if (user && !synced) {
+      window.alert('最新の情報を読み込んでいるところです。電波のある所で、少し待ってからもう一度お試しください。')
+      return false
+    }
     setDataState((current) => ({ ...current, ...changes }))
     if (user) {
       // merge: 渡した一覧だけを書き換え、もう一方はそのまま残す
       setDoc(doc(db, 'users', user.uid), changes, { merge: true }).catch(setSyncError)
     }
+    return true
   }
 
   const loading = user === undefined || (Boolean(user) && !cloudLoaded)
 
-  return { tasks: data.tasks, tabs: data.tabs, saveData, user, loading, syncError }
+  return { tasks: data.tasks, tabs: data.tabs, saveData, user, loading, synced: !user || synced, syncError }
 }

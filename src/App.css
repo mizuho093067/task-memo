@@ -461,6 +461,11 @@
   color: #1e8e3e;
 }
 
+.sync-status.sync-waiting::before {
+  content: '● ';
+  color: #e8a10a;
+}
+
 .sync-button {
   padding: 4px 12px;
   font-size: 13px;
