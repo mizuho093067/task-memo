@@ -224,7 +224,7 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 28px;
+  width: 36px;
   height: 36px;
   margin: -6px -6px -6px -4px;
   padding: 0;
@@ -234,6 +234,12 @@
   border-radius: 6px;
   cursor: grab;
   touch-action: none;
+}
+
+/* つまみは「削除」から離して中央寄りに置く（つまもうとして「削除」を押してしまわないように）。
+   PC は行が広いので、行の幅に合わせて離す */
+.task-row > .drag-handle {
+  margin-right: clamp(24px, 20%, 240px);
 }
 
 .drag-handle:hover {
@@ -625,12 +631,13 @@
   }
 
   .task.note {
-    --note-controls-width: 94px;
+    --note-controls-width: 132px;
     --note-controls-height: 34px;
   }
 
   .note-controls {
     top: 7px;
+    gap: 40px;
     height: 34px;
   }
 
@@ -639,8 +646,12 @@
   }
 
   .drag-handle {
-    width: 36px;
+    width: 44px;
     height: 34px;
+  }
+
+  .task-row > .drag-handle {
+    margin-right: 40px;
   }
 
   .delete,
@@ -871,7 +882,7 @@
 /* メモ1件。つまみと削除は右上に重ね、開いた全文はその下まで横幅いっぱいに流れる。
    --note-controls-width は「つまみ＋削除」の幅に、文字とのすき間を足したもの */
 .task.note {
-  --note-controls-width: 86px;
+  --note-controls-width: 132px;
   --note-controls-height: 30px;
 }
 
@@ -881,7 +892,8 @@
   right: 8px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  /* つまみと「削除」のあいだを空ける（押し間違えないように） */
+  gap: 48px;
   height: 28px;
 }
 
